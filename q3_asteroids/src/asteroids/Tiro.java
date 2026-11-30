@@ -1,10 +1,12 @@
 package asteroids;
 
 public class Tiro {
+    public final int dono;          // índice do jogador que atirou
     public double x, y, vx, vy;
-    public double vida = 1.2; // segundos
+    public double vida = 1.2;       // segundos
 
-    public Tiro(double x, double y, double vx, double vy) {
+    public Tiro(int dono, double x, double y, double vx, double vy) {
+        this.dono = dono;
         this.x = x; this.y = y; this.vx = vx; this.vy = vy;
     }
 
