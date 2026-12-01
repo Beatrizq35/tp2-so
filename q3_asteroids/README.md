@@ -126,6 +126,42 @@ Eficiência (E = S/T) com 4000 corpos: T=2 0,81; T=4 0,68; T=8 0,32. Passar de 4
 
 Cada salvamento congelou o sequencial por ~1,5 s e cada envio de placar por ~1,0 s. No paralelo o log mostra "o jogo CONTINUA rodando" nos mesmos eventos.
 
+## Resultados na máquina do Jonathas
+
+Máquina: Intel Core i3-1215U (6 núcleos, 8 processadores lógicos), 30 frames por execução, média de 3 repetições. Sp = Ts / Tp e E = Sp / nº de threads. Os números desta seção não devem ser misturados com os do i3-7020U acima.
+
+### Speedup (`Benchmark`)
+
+| Corpos | Ts (ms) | Sp (T=1) | Sp (T=2) | Sp (T=4) | Sp (T=8) |
+|---|---|---|---|---|---|
+| 1000 | 43,6 | 1,21 | 1,64 | 1,66 | 1,95 |
+| 2000 | 193,1 | 1,32 | 2,00 | 2,02 | 2,19 |
+| 4000 | 490,0 | 1,00 | 1,68 | 2,21 | **2,48** |
+| 8000 | 2034,0 | 1,03 | 1,69 | 1,62 | 1,67 |
+
+| Corpos | E (T=1) | E (T=2) | E (T=4) | E (T=8) |
+|---|---|---|---|---|
+| 1000 | 1,21 | 0,82 | 0,42 | 0,24 |
+| 2000 | 1,32 | 1,00 | 0,51 | 0,27 |
+| 4000 | 1,00 | 0,84 | 0,55 | 0,31 |
+| 8000 | 1,03 | 0,85 | 0,41 | 0,21 |
+
+O melhor speedup foi 2,48 (4000 corpos, 8 threads). Com 2 threads o aproveitamento é bom (E entre 0,82 e 1,00). A partir de 4 threads a eficiência cai, e com 8000 corpos os valores para 2, 4 e 8 threads praticamente se igualam (1,69, 1,62 e 1,67). Uma hipótese é que o i3-1215U é híbrido (2 núcleos de desempenho e 4 de eficiência), de modo que as threads além das duas primeiras caem em núcleos mais lentos; outras causas possíveis são o acesso à memória e o limite térmico do notebook.
+
+Com 1000 e 2000 corpos, o speedup com T=1 ficou acima de 1 (1,21 e 1,32), o que não era esperado para uma única thread. Atribuímos isso ao aquecimento da JVM e ao ruído dos tamanhos pequenos, já que o Ts é medido antes e inclui o aquecimento. Com 4000 e 8000 corpos, T=1 fica em ~1,0, como esperado.
+
+### Responsividade no jogo (bot, salvar_ms = 1500)
+
+Execuções de 47 s (sequencial) e 37 s (paralelo, 2 threads), descartando os primeiros 10 s (abertura da janela).
+
+| Métrica | Sequencial | Paralelo (T=2) |
+|---|---|---|
+| Maior travada da tela | 1568 ms | 68 ms |
+| Maior atraso do teclado | 1445 ms | 13 ms |
+| FPS mínimo | 7 | 58 |
+| FPS mediano | 34 | 60 |
+
+No sequencial, cada salvamento parou o jogo por ~1,5 s. No paralelo, o log mostra "o jogo CONTINUA rodando" nos mesmos eventos. O FPS do sequencial fica em ~34 porque o `Timer` do Swing no Windows dispara a cada ~30 ms; por isso a comparação vale para travada e atraso do teclado, não para FPS.
 ## Limitações
 
 - O jogo tem poucos asteroides (cerca de 10 a 100), então a divisão do trabalho entre workers **não acelera o jogo**: com poucos corpos a sincronização por barreira custa mais do que o ganho (por isso `Lógica ms/frame` é maior no paralelo). O ganho de desempenho foi medido no `Benchmark`, com corpos sintéticos.
