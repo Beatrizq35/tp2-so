@@ -44,7 +44,7 @@ Copie para `relatorio/figuras/` os PNGs que forem usar no texto.
 
 ## Detalhes da implementação
 - Vetores: valores inteiros pequenos em `double`, inicialização determinística. Produtos e somas são inteiros exatos, então o checksum é igual em todas as versões, independentemente da ordem das somas.
-- Aquecimento do JIT: uma execução antes da medição, que não entra no tempo.
+- Aquecimento do JIT por tempo: o cálculo é repetido por cerca de 1 segundo antes da medição (não entra no tempo). Uma única execução não basta para N pequeno, porque a JVM ainda não compilou o laço com otimização.
 - O tempo paralelo inclui criar e juntar (join) as threads, como overhead.
 - Se aparecer `OutOfMemoryError` com N = 10.000.000, rode com `java -Xmx1g ...`.
 

@@ -5,6 +5,18 @@ import java.util.Locale;
 // Saida (CSV): versao,N,threads,tempo_medio_s,tempo_min_s,checksum
 public class DotprodSeq {
 
+    // Aquecimento por TEMPO (nao por numero de chamadas): repete o calculo por ~1 s
+    // para o JIT compilar o laco com otimizacao antes da medicao.
+    static final long AQUECIMENTO_NS = 1_000_000_000L;
+    static double sumidouro;   // guarda os resultados do aquecimento, para o JIT nao eliminar o calculo
+
+    static void aquecer(double[] a, double[] b) {
+        long fim = System.nanoTime() + AQUECIMENTO_NS;
+        do {
+            sumidouro += produto(a, b);
+        } while (System.nanoTime() < fim);
+    }
+
     static double produto(double[] a, double[] b) {
         double s = 0;
         for (int i = 0; i < a.length; i++) s += a[i] * b[i];
@@ -33,7 +45,7 @@ public class DotprodSeq {
             b[i] = (i * 5 + 1) % 10;
         }
 
-        produto(a, b); // aquecimento do JIT (nao medido)
+        aquecer(a, b);   // aquecimento por tempo (nao medido)
 
         double soma = 0, menor = Double.MAX_VALUE, res = 0;
         for (int r = 0; r < reps; r++) {

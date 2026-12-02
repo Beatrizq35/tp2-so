@@ -30,6 +30,18 @@ public class DotprodPar {
         }
     }
 
+    // Aquecimento por TEMPO: repete o calculo paralelo por ~1 s (threads incluidas),
+    // para o JIT compilar o codigo do Trabalhador com otimizacao antes da medicao.
+    static final long AQUECIMENTO_NS = 1_000_000_000L;
+    static double sumidouro;   // guarda os resultados do aquecimento, para o JIT nao eliminar o calculo
+
+    static void aquecer(double[] a, double[] b, int T) throws InterruptedException {
+        long fim = System.nanoTime() + AQUECIMENTO_NS;
+        do {
+            sumidouro += produtoParalelo(a, b, T);
+        } while (System.nanoTime() < fim);
+    }
+
     static double produtoParalelo(double[] a, double[] b, int T) throws InterruptedException {
         int n = a.length;
         int bloco = n / T;
@@ -68,7 +80,7 @@ public class DotprodPar {
             b[i] = (i * 5 + 1) % 10;
         }
 
-        produtoParalelo(a, b, T); // aquecimento do JIT (nao medido)
+        aquecer(a, b, T);   // aquecimento por tempo (nao medido)
 
         double soma = 0, menor = Double.MAX_VALUE, res = 0;
         for (int r = 0; r < reps; r++) {
