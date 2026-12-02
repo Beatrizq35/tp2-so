@@ -1,13 +1,13 @@
 #!/bin/bash
-# run_bench.sh - roda todos os experimentos da Questao 1 e grava resultados_<maquina>.csv
+# run_bench.sh - roda todos os experimentos da Questao 1 (Java) e grava resultados_<maquina>.csv
 # Uso: ./run_bench.sh NOME_DA_MAQUINA        (ex.: ./run_bench.sh ruthelene)
-# Obs.: no Windows use WSL ou MinGW (gcc com pthread).
+# Requer JDK (javac e java) e python3.
 # Para um teste rapido: TAMANHOS="1000 10000" ./run_bench.sh teste
 set -e
+cd "$(dirname "$0")"
 MAQ=${1:-maquina}
 REPS=5
-gcc -O2 -pthread -o dotprod_seq dotprod_seq.c
-gcc -O2 -pthread -o dotprod_par dotprod_par.c
+javac DotprodSeq.java DotprodPar.java
 
 NCPU=$( (nproc 2>/dev/null) || echo 4 )
 # quantidades de threads: 1,2,4,... ate 2*nucleos (inclui o numero de nucleos)
@@ -29,13 +29,13 @@ OUT="resultados_${MAQ}.csv"
 } > "$OUT"
 
 echo ">> Sequencial"
-for N in $TAMANHOS; do ./dotprod_seq $N $REPS >> "$OUT"; done
+for N in $TAMANHOS; do java DotprodSeq $N $REPS >> "$OUT"; done
 
 echo ">> Paralelo: N x threads"
 for N in $TAMANHOS; do
   for T in $THREADS; do
     echo "   N=$N T=$T"
-    ./dotprod_par $N $T $REPS >> "$OUT"
+    java DotprodPar $N $T $REPS >> "$OUT"
   done
 done
 echo "Pronto: $OUT"
