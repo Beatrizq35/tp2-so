@@ -6,10 +6,16 @@
 set -e
 cd "$(dirname "$0")"
 MAQ=${1:-maquina}
-REPS=5
+REPS=${REPS:-30}   # repeticoes por configuracao (pode mudar: REPS=5 ./run_bench.sh)
 javac DotprodSeq.java DotprodPar.java
 
-NCPU=$( (nproc 2>/dev/null) || echo 4 )
+# numero de nucleos logicos (Linux: nproc; macOS: sysctl)
+NCPU=$(nproc 2>/dev/null || sysctl -n hw.logicalcpu 2>/dev/null || echo 4)
+# nome do processador (Linux: lscpu/cpuinfo; macOS: sysctl)
+CPU=$(lscpu 2>/dev/null | grep 'Model name' | sed 's/.*: *//')
+[ -z "$CPU" ] && CPU=$(sysctl -n machdep.cpu.brand_string 2>/dev/null)
+[ -z "$CPU" ] && CPU=$(grep -m1 'model name' /proc/cpuinfo 2>/dev/null | sed 's/.*: *//')
+[ -z "$CPU" ] && CPU="desconhecido"
 # quantidades de threads: 1,2,4,... ate 2*nucleos (inclui o numero de nucleos)
 THREADS=$(python3 - <<PY
 n=$NCPU
@@ -23,7 +29,7 @@ TAMANHOS=${TAMANHOS:-"1000 10000 100000 1000000 10000000"}   # N = tamanho do ve
 OUT="resultados_${MAQ}.csv"
 {
   echo "# maquina=$MAQ"
-  echo "# cpu=$(lscpu 2>/dev/null | grep 'Model name' | sed 's/.*: *//')"
+  echo "# cpu=$CPU"
   echo "# nucleos_logicos=$NCPU"
   echo "versao,N,threads,tempo_medio_s,tempo_min_s,checksum"
 } > "$OUT"
