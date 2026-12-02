@@ -59,7 +59,7 @@ for maq, gm in base.groupby("maquina"):
 \begin{tabular}{llrrr}
 \toprule
 \textbf{Estratégia} & \textbf{Ordem} & \textbf{Tempo (s)} & \textbf{$S_p$} & \textbf{$E_p$} \\
-\midrule""" % (tex(maq), Nmax, T, f(ts, 4), maq))
+\midrule""" % (tex(maq), Nmax, T, f(ts, 4).replace(",", "{,}"), maq))
     for _, r in gt.iterrows():
         out.append(f"{nome_est.get(r.estrategia, r.estrategia)} & \\texttt{{{r.ordem}}} & {f(r.tempo_medio_s, 4)} & {f(r.Sp)} & {f(r.eficiencia)} \\\\")
     out.append(r"""\bottomrule
