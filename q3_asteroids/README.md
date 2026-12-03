@@ -162,11 +162,48 @@ Execuções de 47 s (sequencial) e 37 s (paralelo, 2 threads), descartando os pr
 | FPS mediano | 34 | 60 |
 
 No sequencial, cada salvamento parou o jogo por ~1,5 s. No paralelo, o log mostra "o jogo CONTINUA rodando" nos mesmos eventos. O FPS do sequencial fica em ~34 porque o `Timer` do Swing no Windows dispara a cada ~30 ms; por isso a comparação vale para travada e atraso do teclado, não para FPS.
+
+## Resultados no computador com Ryzen 5 5600
+
+Máquina: AMD Ryzen 5 5600 (6 núcleos físicos, 12 threads lógicas, 3,5 GHz base), Windows 11 Pro, Java [preencher a versão de `java -version`], [preencher: na tomada / plano de energia]. `Benchmark` com 30 frames por execução e média de 3 repetições; o benchmark inteiro foi executado 3 vezes seguidas e a tabela mostra a **mediana** das 3 execuções (a variação entre elas ficou em torno de 5%). Os números desta seção não devem ser misturados com os das outras máquinas.
+
+### Speedup (`Benchmark`)
+
+| Corpos | Ts (ms) | Sp (T=1) | Sp (T=2) | Sp (T=4) | Sp (T=8) |
+|---|---|---|---|---|---|
+| 1000 | 28,8 | 1,09 | 1,77 | 2,96 | 2,92 |
+| 2000 | 116,0 | 0,93 | 1,64 | 3,01 | 3,60 |
+| 4000 | 869,9 | 1,19 | 2,00 | 3,37 | **4,08** |
+| 8000 | 2628,2 | 0,82 | 1,90 | 3,19 | 3,18 |
+
+| Corpos | E (T=1) | E (T=2) | E (T=4) | E (T=8) |
+|---|---|---|---|---|
+| 1000 | 1,09 | 0,89 | 0,74 | 0,37 |
+| 2000 | 0,93 | 0,82 | 0,75 | 0,45 |
+| 4000 | 1,19 | 1,00 | 0,84 | 0,51 |
+| 8000 | 0,82 | 0,95 | 0,80 | 0,40 |
+
+O melhor speedup foi 4,08 (4000 corpos, 8 threads). O ganho cresce de 2 para 4 e para 8 threads em todos os tamanhos, exceto em 8000 corpos, onde 4 e 8 threads empatam em ~3,19; a eficiência cai conforme as threads aumentam. O ponto de T=1 não é confiável: deu 1,19 com 4000 corpos e 0,82 com 8000, quando o esperado era ~1,0 (a mesma conta em uma thread variou ~20% entre tamanhos, possivelmente por efeitos de cache e do JIT). Por isso a análise se baseia em T=2, 4 e 8. Não foram medidos 6 e 12 threads (6 é o número de núcleos físicos desta máquina), então não é possível dizer se o limite de ~4× vem do hardware ou do código.
+
+### Responsividade no jogo (bot, salvar_ms = 1500)
+
+Execuções de ~115 s (sequencial) e do trecho de t = 51 s a 105 s (paralelo, 2 threads).
+
+| Métrica | Sequencial | Paralelo (T=2) |
+|---|---|---|
+| Maior travada da tela | 1566 ms | 21 ms |
+| Maior atraso do teclado | 1509 ms | 3 ms |
+| FPS mínimo | 1 (envio do placar final) | 61 |
+| FPS mediano | ~40 | 62 |
+
+No sequencial, cada salvamento parou o jogo por ~1,5 s e cada envio de placar por ~1,0 s; o log mostra "o jogo PARA e espera". No paralelo, o log mostra "o jogo CONTINUA rodando" nos mesmos eventos. Como nas outras máquinas, o FPS menor do sequencial (~40) se deve ao `Timer` do Swing no Windows, então a comparação vale para travada e atraso do teclado.
+
 ## Limitações
 
 - O jogo tem poucos asteroides (cerca de 10 a 100), então a divisão do trabalho entre workers **não acelera o jogo**: com poucos corpos a sincronização por barreira custa mais do que o ganho (por isso `Lógica ms/frame` é maior no paralelo). O ganho de desempenho foi medido no `Benchmark`, com corpos sintéticos.
+- O `Benchmark` mede apenas mover e interagir os corpos, sem desenho nem os demais serviços do jogo; o ganho de responsividade do jogo completo é mostrado pelas métricas de travada e atraso do teclado.
 - O salvamento e o envio de placar são simulados com `sleep` (permitido pelo enunciado); não gravam arquivo nem usam rede.
-- Medições feitas em um notebook de 2 núcleos físicos que aquece; os números têm ruído (ver análise acima).
+- As medições foram feitas em três computadores (dois notebooks de 2 e 6 núcleos e um computador com Ryzen de 6 núcleos); os números não são comparáveis entre máquinas e têm ruído, em especial o ponto de T=1 (ver análises acima). No Ryzen não foram medidos 6 e 12 threads, e com 8000 corpos o ganho deixa de crescer nas máquinas testadas (causa não confirmada).
 
 ## Fontes e uso de IA
 
