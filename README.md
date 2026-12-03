@@ -26,5 +26,5 @@ Linux, macOS, WSL ou Git Bash, com JDK 11+ (`javac -version`):
 Copie os PNGs desejados para `relatorio/figuras/`.
 
 ## Padrão combinado
-Java (JDK 11+), `javac` + `java -cp bin`, média de 5 execuções (precedidas de 1 execução de aquecimento da JVM, não medida), mesma inicialização determinística dos dados.
+Java (JDK 11+), `javac` + `java -cp bin`, média de até 30 execuções (precedidas de aquecimento da JVM por tempo, mínimo de 1 s, não medido), mesma inicialização determinística dos dados.
 Registrar qualquer uso de IA, site ou livro (exigência do enunciado) na seção "Registro de Fontes" do relatório.
