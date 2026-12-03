@@ -7,6 +7,12 @@
 public final class Common {
     private Common() {}
 
+    /** Aquecimento do JIT: tempo minimo (s) de execucoes nao medidas. */
+    public static final double AQUECIMENTO_S = 1.0;
+    /** Minimo de repeticoes medidas e teto de tempo medido (s) - evita rodar horas com N grande. */
+    public static final int MIN_REPS = 5;
+    public static final double TETO_S = 10.0;
+
     /** Inicializacao deterministica: mesmos valores em todas as maquinas e versoes. */
     public static void inicializa(double[] a, double[] b, int n) {
         for (int i = 0; i < n; i++)

@@ -5,7 +5,7 @@
 set -e
 cd "$(dirname "$0")"
 MAQ=${1:-maquina}
-REPS=5
+REPS=30
 
 rm -rf bin && mkdir bin
 javac -d bin Common.java MatMulSeq.java MatMulPar.java
