@@ -32,6 +32,20 @@ Se a pasta `resultados\q1` não existir: `New-Item -ItemType Directory -Force ..
 Precisa do JDK no PATH: teste com `javac -version`.
 
 ### Linux / macOS / WSL
+
+    Rodar no mac:
+    cd tp2-so
+    git pull
+    cd q1_produto_escalar
+    chmod +x run_bench.sh
+    ./run_bench.sh beatriz
+    mv resultados_beatriz.csv ../resultados/q1/
+    cd ..
+    git add resultados/q1/resultados_beatriz.csv
+    git commit -m "Q1: resultados da maquina beatriz com versao corrigida"
+    git push
+
+    
     ./run_bench.sh seunome
     mv resultados_seunome.csv ../resultados/q1/
 
