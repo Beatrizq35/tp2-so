@@ -31,6 +31,7 @@ OUT="resultados_${MAQ}.csv"
   echo "# maquina=$MAQ"
   echo "# cpu=$CPU"
   echo "# nucleos_logicos=$NCPU"
+  echo "# repeticoes=$REPS"
   echo "versao,N,threads,tempo_medio_s,tempo_min_s,checksum"
 } > "$OUT"
 
