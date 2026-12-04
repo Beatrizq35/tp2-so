@@ -61,7 +61,7 @@ Exemplo: `java -cp q3_asteroids/out asteroids.MainSequencial bot 1500`
 ```bash
 java -cp q3_asteroids/out asteroids.Benchmark
 ```
-Testa 1000, 2000, 4000 e 8000 corpos com 1, 2, 4 e 8 threads e salva `benchmark_q3.csv` na pasta atual. Leva alguns minutos; use o notebook na tomada e sem outros programas abertos.
+Testa 1000, 2000, 4000 e 8000 corpos com 1, 2, 4 e 8 threads e salva `benchmark_q3.csv` na pasta atual. Leva alguns minutos; use o computador na tomada e sem outros programas abertos.
 
 ## Comandos do jogo
 
@@ -101,34 +101,11 @@ No rodapé da janela e no terminal (uma linha `MEDIDA` por segundo): FPS, `Lógi
 
 ## Resultados
 
-Máquina: Intel Core i3-7020U (2 núcleos físicos, 4 threads), notebook na tomada.
+Os benchmarks foram medidos em duas máquinas, descritas nas seções abaixo. Os CSVs originais estão em `resultados/q3/` (`benchmark_q3_jonathas.csv` e `benchmark_q3_leticia_1.csv` a `_3.csv`). Sp = Ts / Tp e E = Sp / nº de threads. Os números de uma máquina não devem ser misturados com os da outra.
 
-### Speedup (`Benchmark`, 30 frames, média de 3 repetições)
+## Resultados na máquina do Jonathas (i3-1215U)
 
-| Corpos | Ts (ms) | T=1 | T=2 | T=4 | T=8 |
-|---|---|---|---|---|---|
-| 1000 | 180,5 | 1,28 | 1,59 | 2,12 | 1,88 |
-| 2000 | 830,1 | 1,11 | 1,78 | 1,58 | 1,61 |
-| 4000 | 4653,3 | 0,94 | 1,61 | **2,70** | 2,56 |
-| 8000 | 18074,6 | 0,82 | 2,20 | 2,27 | 1,28 |
-
-Eficiência (E = S/T) com 4000 corpos: T=2 0,81; T=4 0,68; T=8 0,32. Passar de 4 threads piora porque o processador tem 4 threads de hardware. Valores com E > 1 (T=1 em 1000 e 2000 corpos; T=2 em 8000) são ruído de medição (aquecimento da JVM e do notebook).
-
-### Responsividade no jogo (bot, salvar_ms = 1500)
-
-| Métrica | Sequencial | Paralelo (T=2) |
-|---|---|---|
-| FPS (mediana) | 62 | 60 |
-| Maior travada | 1019 a 1528 ms | 90 ms |
-| Maior atraso do teclado | 1484 ms | 119 ms |
-| Janelas de 5 s com travada > 300 ms | 128 de 195 | 0 de 91 |
-| Lógica ms/frame (mediana) | 0,03 | 0,49 |
-
-Cada salvamento congelou o sequencial por ~1,5 s e cada envio de placar por ~1,0 s. No paralelo o log mostra "o jogo CONTINUA rodando" nos mesmos eventos.
-
-## Resultados na máquina do Jonathas
-
-Máquina: Intel Core i3-1215U (6 núcleos, 8 processadores lógicos), 30 frames por execução, média de 3 repetições. Sp = Ts / Tp e E = Sp / nº de threads. Os números desta seção não devem ser misturados com os do i3-7020U acima.
+Máquina: Intel Core i3-1215U (6 núcleos, 8 processadores lógicos), 30 frames por execução, média de 3 repetições. Sp = Ts / Tp e E = Sp / nº de threads.
 
 ### Speedup (`Benchmark`)
 
@@ -165,7 +142,7 @@ No sequencial, cada salvamento parou o jogo por ~1,5 s. No paralelo, o log mostr
 
 ## Resultados no computador com Ryzen 5 5600
 
-Máquina: AMD Ryzen 5 5600 (6 núcleos físicos, 12 threads lógicas, 3,5 GHz base), Windows 11 Pro, Java [preencher a versão de `java -version`], [preencher: na tomada / plano de energia]. `Benchmark` com 30 frames por execução e média de 3 repetições; o benchmark inteiro foi executado 3 vezes seguidas e a tabela mostra a **mediana** das 3 execuções (a variação entre elas ficou em torno de 5%). Os números desta seção não devem ser misturados com os das outras máquinas.
+Máquina: AMD Ryzen 5 5600 (6 núcleos físicos, 12 threads lógicas, 3,5 GHz base), Windows 11 Pro, OpenJDK Temurin 21.0.13.1 (LTS), computador de mesa na tomada com plano de energia "Alto desempenho". `Benchmark` com 30 frames por execução e média de 3 repetições; o benchmark inteiro foi executado 3 vezes seguidas e a tabela mostra a **mediana** das 3 execuções (a variação entre elas chegou a ~11%).
 
 ### Speedup (`Benchmark`)
 
@@ -183,7 +160,9 @@ Máquina: AMD Ryzen 5 5600 (6 núcleos físicos, 12 threads lógicas, 3,5 GHz ba
 | 4000 | 1,19 | 1,00 | 0,84 | 0,51 |
 | 8000 | 0,82 | 0,95 | 0,80 | 0,40 |
 
-O melhor speedup foi 4,08 (4000 corpos, 8 threads). O ganho cresce de 2 para 4 e para 8 threads em todos os tamanhos, exceto em 8000 corpos, onde 4 e 8 threads empatam em ~3,19; a eficiência cai conforme as threads aumentam. O ponto de T=1 não é confiável: deu 1,19 com 4000 corpos e 0,82 com 8000, quando o esperado era ~1,0 (a mesma conta em uma thread variou ~20% entre tamanhos, possivelmente por efeitos de cache e do JIT). Por isso a análise se baseia em T=2, 4 e 8. Não foram medidos 6 e 12 threads (6 é o número de núcleos físicos desta máquina), então não é possível dizer se o limite de ~4× vem do hardware ou do código.
+O melhor speedup foi 4,08 (4000 corpos, 8 threads). O ganho cresce de 2 para 4 e para 8 threads em todos os tamanhos, exceto em 8000 corpos, onde 4 e 8 threads empatam em ~3,19; a eficiência cai conforme as threads aumentam. O ponto de T=1 não é confiável: deu 1,19 com 4000 corpos e 0,82 com 8000, quando o esperado era ~1,0 (a mesma conta em uma thread variou ~20% entre tamanhos). Por isso a análise se baseia em T=2, 4 e 8.
+
+**Cautela com o ponto de 4000 corpos.** O Ts de 4000 corpos (869,9 ms) ficou cerca de 7,5 vezes acima do de 2000 corpos (116 ms), quando o esperado pelo custo quadrático seria cerca de 4 vezes, e o valor se repetiu nas 3 execuções (869,9, 869,7 e 874,2 ms). A versão paralela com 1 thread (~733 ms) também foi mais rápida que a sequencial, que faz o mesmo trabalho. Por isso o speedup de 4,08 provavelmente está inflado: em relação ao tempo com 1 thread, o ganho com 8 threads seria de cerca de 3,4. Não identificamos a causa (uma hipótese, não verificada, é o comportamento do JIT da JVM nessa faixa de tamanho). Os valores de 8000 corpos (~3,2) são mais estáveis e devem ser lidos junto com o de 4000. Não foram medidos 6 e 12 threads (6 é o número de núcleos físicos desta máquina), então não é possível dizer se o limite de ~4× vem do hardware ou do código.
 
 ### Responsividade no jogo (bot, salvar_ms = 1500)
 
@@ -203,7 +182,7 @@ No sequencial, cada salvamento parou o jogo por ~1,5 s e cada envio de placar po
 - O jogo tem poucos asteroides (cerca de 10 a 100), então a divisão do trabalho entre workers **não acelera o jogo**: com poucos corpos a sincronização por barreira custa mais do que o ganho (por isso `Lógica ms/frame` é maior no paralelo). O ganho de desempenho foi medido no `Benchmark`, com corpos sintéticos.
 - O `Benchmark` mede apenas mover e interagir os corpos, sem desenho nem os demais serviços do jogo; o ganho de responsividade do jogo completo é mostrado pelas métricas de travada e atraso do teclado.
 - O salvamento e o envio de placar são simulados com `sleep` (permitido pelo enunciado); não gravam arquivo nem usam rede.
-- As medições foram feitas em três computadores (dois notebooks de 2 e 6 núcleos e um computador com Ryzen de 6 núcleos); os números não são comparáveis entre máquinas e têm ruído, em especial o ponto de T=1 (ver análises acima). No Ryzen não foram medidos 6 e 12 threads, e com 8000 corpos o ganho deixa de crescer nas máquinas testadas (causa não confirmada).
+- As medições foram feitas em dois computadores (um notebook com i3-1215U e um desktop com Ryzen 5 5600); os números não são comparáveis entre máquinas e têm ruído, em especial o ponto de T=1 e o de 4000 corpos no Ryzen (ver análises acima). No Ryzen não foram medidos 6 e 12 threads, e com 8000 corpos o ganho deixa de crescer nas máquinas testadas (causa não confirmada).
 
 ## Fontes e uso de IA
 
