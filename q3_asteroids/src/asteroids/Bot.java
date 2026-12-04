@@ -8,7 +8,6 @@ public class Bot {
         Asteroide alvo = null;
         double melhor = Double.MAX_VALUE;
         for (Asteroide a : m.asteroides) {
-            if (a.detrito) continue;
             double d = Math.hypot(a.x - n.x, a.y - n.y);
             if (d < melhor) { melhor = d; alvo = a; }
         }

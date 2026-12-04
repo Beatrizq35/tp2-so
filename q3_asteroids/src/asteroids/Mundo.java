@@ -25,11 +25,9 @@ import java.util.function.Consumer;
 public class Mundo {
     public enum Estado { JOGANDO, GAME_OVER }
 
-    public static final double[] RAIO = {3, 11, 22, 42};   // por nível (0 = detrito)
+    public static final double[] RAIO = {3, 11, 22, 42};   // por nível (o índice 0 não é usado)
     public static final int[] PONTOS = {0, 100, 50, 20};
     public static final int MAX_TIROS = 4;                  // por jogador
-    public static final int DETRITOS_MIN = 50;             // os detritos são obrigatórios
-    public static final int DETRITOS_PADRAO = 2000;
 
     public final int largura, altura;
     public final List<Asteroide> asteroides = new CopyOnWriteArrayList<>();
@@ -49,9 +47,10 @@ public class Mundo {
     private final AtomicBoolean pedidoReiniciar = new AtomicBoolean(), pedidoPausa = new AtomicBoolean();
     private double esperaOnda = -1;
 
-    public Mundo(int largura, int altura, int detritos, long seed) { this(largura, altura, detritos, seed, 2); }
+    /** 'extras' = asteroides adicionais criados no início (o jogo usa 0; o Benchmark usa muitos para ter carga). */
+    public Mundo(int largura, int altura, int extras, long seed) { this(largura, altura, extras, seed, 2); }
 
-    public Mundo(int largura, int altura, int detritos, long seed, int jogadores) {
+    public Mundo(int largura, int altura, int extras, long seed, int jogadores) {
         this.largura = largura; this.altura = altura;
         this.rnd = new Random(seed);
         jogadores = Math.max(1, Math.min(2, jogadores));
@@ -62,7 +61,7 @@ public class Mundo {
             naves[i].invulneravel = 2;
         }
         novaOnda();
-        for (int i = 0; i < detritos; i++) asteroides.add(novoDetrito());
+        for (int i = 0; i < extras; i++) asteroides.add(novoAsteroideAleatorio());
     }
 
     // ---------- comandos vindos do teclado (só marcam o pedido; quem executa é a thread dona do dado) ----------
@@ -104,13 +103,9 @@ public class Mundo {
         return criarAsteroide(x, y, 3, fator());
     }
 
-    /** Detrito inofensivo, em posição aleatória. */
-    private Asteroide novoDetrito() {
-        double raio = 2 + rnd.nextDouble() * 2.5;
-        double vel = 30 + rnd.nextDouble() * 80;
-        double dir = rnd.nextDouble() * Math.PI * 2;
-        return new Asteroide(rnd.nextDouble() * largura, rnd.nextDouble() * altura, Math.cos(dir) * vel,
-                Math.sin(dir) * vel, raio, (rnd.nextDouble() - 0.5) * 3, 0, null);
+    /** Asteroide de nível aleatório (1 a 3) em posição aleatória. */
+    private Asteroide novoAsteroideAleatorio() {
+        return criarAsteroide(rnd.nextDouble() * largura, rnd.nextDouble() * altura, 1 + rnd.nextInt(3), 1.0);
     }
 
     private void novaOnda() {
@@ -184,7 +179,7 @@ public class Mundo {
         if (estado == Estado.JOGANDO) {
             boolean existe = false;
             trava.lock();
-            try { for (Asteroide a : asteroides) if (!a.detrito) { existe = true; break; } } finally { trava.unlock(); }
+            try { existe = !asteroides.isEmpty(); } finally { trava.unlock(); }
             if (existe) esperaOnda = -1;
             else if (esperaOnda < 0) { esperaOnda = 2.0; log.accept("Onda limpa!"); }
             else if ((esperaOnda -= dt) <= 0) { esperaOnda = -1; novaOnda(); }
@@ -219,14 +214,12 @@ public class Mundo {
             for (Tiro t : tiros) {
                 if (t.dono != i) continue;
                 for (Asteroide a : asteroides) {
-                    if (a.detrito) continue;
                     double dx = t.x - a.x, dy = t.y - a.y, r = a.raio * 0.9 + 2;
                     if (dx * dx + dy * dy < r * r) { tiros.remove(t); destruir(n, a); break; }
                 }
             }
             if (n.viva && n.invulneravel <= 0) {
                 for (Asteroide a : asteroides) {
-                    if (a.detrito) continue;
                     if (Math.hypot(n.x - a.x, n.y - a.y) < a.raio * 0.9 + n.raio * 0.8) {
                         destruir(n, a); morrerNave(n); break;
                     }
@@ -276,7 +269,7 @@ public class Mundo {
 
     private boolean posicaoLivre(Nave n) {
         for (Asteroide a : asteroides)
-            if (!a.detrito && Math.hypot(a.x - n.ix, a.y - n.iy) < a.raio + 110) return false;
+            if (Math.hypot(a.x - n.ix, a.y - n.iy) < a.raio + 110) return false;
         return true;
     }
 
@@ -290,7 +283,7 @@ public class Mundo {
     private void reiniciarPartida() {
         trava.lock();
         try {
-            asteroides.removeIf(a -> !a.detrito);   // os detritos continuam
+            asteroides.clear();
             tiros.clear(); particulas.clear();
             onda = 0; esperaOnda = -1;
             for (Nave n : naves) {
