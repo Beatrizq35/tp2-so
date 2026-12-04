@@ -59,10 +59,10 @@ As seções seguintes descrevem o ambiente e a metodologia de medição (Seção
 Para que os resultados das diferentes máquinas fossem comparáveis, a equipe adotou o mesmo padrão de medição em todos os experimentos:
 
 \begin{itemize}
-  \item Linguagem Java (JDK \todo{versão}), compilada com \texttt{javac} e executada com \texttt{java};
+  \item Linguagem Java, JDK 25 (Temurin 25.0.5 no notebook da equipe e build da Microsoft 25.0.5 no Codespace; \todo{confirmar a versão usada na máquina da Leticia}), compilada com \texttt{javac} e executada com \texttt{java};
   \item Tempo medido com \texttt{System.nanoTime()}, considerando apenas a região de cálculo (sem a alocação e inicialização dos dados);
-  \item Como a JVM otimiza o código em tempo de execução (compilação \textit{just-in-time}, JIT), cada programa executa uma vez o cálculo \textbf{sem medir} (aquecimento) antes das medições, para evitar que o tempo de interpretação inicial distorça os resultados;
-  \item Cada configuração foi medida em \textbf{5 execuções} (após o aquecimento) e é reportada a média dos tempos;
+  \item Como a JVM otimiza o código em tempo de execução (compilação \textit{just-in-time}, JIT), cada programa repete o cálculo durante cerca de 1 segundo \textbf{sem medir} (aquecimento por tempo) antes das medições. Uma única execução não basta para vetores pequenos, pois o código ainda não foi otimizado nesse momento;
+  \item Cada configuração foi medida em \textbf{30 execuções} (após o aquecimento). São reportados o tempo mínimo, usado como referência por ser menos sensível a interrupções do sistema operacional, e a média, para comparação. Na Questão 2, o número efetivo de execuções pode ser menor em matrizes grandes, pois o programa interrompe as repetições ao atingir um limite de tempo; \todo{Beatriz: confirmar o número efetivo de execuções por configuração};
   \item Os dados de entrada são gerados de forma determinística, de modo que todas as versões operam sobre os mesmos valores;
   \item A correção das versões paralelas foi verificada comparando um \textit{checksum} do resultado com o da versão sequencial.
 \end{itemize}
@@ -78,9 +78,10 @@ A Tabela~\ref{tab:maquinas} apresenta as máquinas utilizadas nos experimentos d
 \textbf{Máquina} & \textbf{Processador} & \textbf{Núcleos} & \textbf{Núcleos lógicos} & \textbf{SO} \\
 \midrule
 Beatriz     & \todo{modelo da CPU} & \todo{n} & \todo{n} & \todo{SO} \\
-Ruthelene   & \todo{modelo da CPU} & \todo{n} & \todo{n} & \todo{SO} \\
+Ruthelene   & Intel Core i5-8265U (1,6 GHz; 6 MB de L3) & 4 & 8 & Windows \todo{versão} \\
 Jonathas    & \todo{modelo da CPU} & \todo{n} & \todo{n} & \todo{SO} \\
-Leticia     & \todo{modelo da CPU} & \todo{n} & \todo{n} & \todo{SO} \\
+Leticia     & AMD Ryzen 5 5600 (6 núcleos) & 6 & 12 & \todo{SO} \\
+Codespace (GitHub) & AMD EPYC 9V74, virtualizado & 2 vCPUs & 2 & Ubuntu 24.04 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -91,34 +92,61 @@ Leticia     & \todo{modelo da CPU} & \todo{n} & \todo{n} & \todo{SO} \\
 % Responsável: Ruthelene
 
 \subsection{Descrição da solução}
-\todo{Ruthelene: descrever o algoritmo sequencial e o paralelo. Explicar como o vetor é dividido entre as \textit{threads}, como as somas parciais são combinadas (por exemplo, cada \textit{thread} calcula uma soma parcial em uma posição própria de um vetor e a \textit{thread} principal soma tudo após o \texttt{join()}, evitando \texttt{synchronized} e condições de corrida) e como o usuário informa o número de \textit{threads}.}
+Foram desenvolvidos dois programas em Java para o produto escalar entre dois vetores de $N$ elementos. \texttt{DotprodSeq} percorre os vetores em um único laço. \texttt{DotprodPar} recebe o número de \textit{threads} como argumento de linha de comando, divide os vetores em blocos contíguos, um por \textit{thread}, e atribui à última \textit{thread} o resto da divisão. Cada \textit{thread} calcula uma soma parcial em um campo próprio, e a \textit{thread} principal combina as somas parciais após \texttt{join()}. Como cada \textit{thread} escreve apenas no seu próprio campo, não há \texttt{synchronized} nem condição de corrida.
+
+Os vetores são determinísticos: $a_i = (7i+3) \bmod 10$ e $b_i = (5i+1) \bmod 10$, armazenados como \texttt{double}. Como os valores são inteiros pequenos, produtos e somas são inteiros exatos, menores que $2^{53}$. Por isso, o checksum do resultado deve ser idêntico em todas as versões e máquinas, e essa verificação foi feita em todas as medições.
 
 \subsection{Resultados}
-\todo{Tamanhos de vetor testados (de milhares a milhões de elementos) e quantidades de \textit{threads}.}
+Foram testados os tamanhos $N \in \{10^3, 10^4, 10^5, 10^6, 10^7\}$. O número de \textit{threads} variou, em cada máquina, entre 1 e o dobro do número de núcleos lógicos, com os valores 1, 2, 4, o número de núcleos lógicos e o dobro desse valor. A Figura~\ref{fig:q1-tempo} mostra o tempo mínimo em função de $N$ para o sequencial e para o paralelo com número de \textit{threads} igual ao de núcleos lógicos de cada máquina. A Tabela~\ref{tab:q1} apresenta os valores de $T_s$, $T_p$ e $S_p$ nessa configuração.
 
 \begin{figure}[H]
 \centering
-% \includegraphics[width=.8\textwidth]{figuras/q1_tempo_vs_tamanho.png}
-\fbox{\parbox{.8\textwidth}{\centering \todo{Gráfico com duas curvas: tempo de execução $\times$ tamanho do vetor, para o programa sequencial e o paralelo}}}
-\caption{Tempo de execução em função do tamanho do vetor (sequencial vs. paralelo).}
+\includegraphics[width=.8\textwidth]{figuras/q1_tempo_vs_tamanho.png}
+\caption{Tempo mínimo em função do tamanho do vetor $N$ (escalas logarítmicas), para o programa sequencial e o paralelo com número de \textit{threads} igual ao de núcleos lógicos de cada máquina.}
 \label{fig:q1-tempo}
 \end{figure}
 
 \begin{table}[H]
 \centering
-\caption{Questão 1: tempo médio (s) e \textit{speedup} por máquina e número de \textit{threads}.}
+\caption{Questão 1: tempo mínimo sequencial ($T_s$), tempo mínimo paralelo ($T_p$) com número de \textit{threads} igual ao de núcleos lógicos, e \textit{speedup} $S_p = T_s / T_p$, por máquina e tamanho $N$.}
 \label{tab:q1}
-\begin{tabular}{llrrrr}
+\begin{tabular}{llrrrrr}
 \toprule
 \textbf{Máquina} & \textbf{Threads} & \textbf{Tamanho} & \textbf{$T_s$ (s)} & \textbf{$T_p$ (s)} & \textbf{$S_p$} \\
 \midrule
-\todo{...} & \todo{...} & \todo{...} & \todo{...} & \todo{...} & \todo{...} \\
+Notebook (i5-8265U) & 8 & $10^3$ & 0,000001 & 0,000797 & 0,001 \\
+ &  & $10^4$ & 0,000011 & 0,000766 & 0,014 \\
+ &  & $10^5$ & 0,000108 & 0,000774 & 0,140 \\
+ &  & $10^6$ & 0,001217 & 0,001286 & 0,946 \\
+ &  & $10^7$ & 0,012602 & 0,010030 & 1,256 \\
+\midrule
+Ryzen 5 5600 (Leticia) & 12 & $10^3$ & 0,000001 & 0,000530 & 0,002 \\
+ &  & $10^4$ & 0,000007 & 0,000549 & 0,013 \\
+ &  & $10^5$ & 0,000068 & 0,000589 & 0,115 \\
+ &  & $10^6$ & 0,000682 & 0,000662 & 1,030 \\
+ &  & $10^7$ & 0,008660 & 0,009513 & 0,910 \\
+\midrule
+Codespace (EPYC 9V74) & 2 & $10^3$ & 0,000001 & 0,000195 & 0,005 \\
+ &  & $10^4$ & 0,000010 & 0,000183 & 0,055 \\
+ &  & $10^5$ & 0,000105 & 0,000214 & 0,491 \\
+ &  & $10^6$ & 0,001057 & 0,000713 & 1,482 \\
+ &  & $10^7$ & 0,010637 & 0,005626 & 1,891 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \subsection{Análise}
-\todo{Impacto das diferentes CPUs no tempo de execução, comportamento do \textit{speedup} ao variar as \textit{threads}, e o que acontece quando há mais \textit{threads} que núcleos.}
+Os resultados mostram três padrões principais. O primeiro é o custo fixo de criar e juntar \textit{threads}: para $N \le 10^4$, o speedup fica abaixo de 0,15 nas três máquinas, e mesmo com 1 \textit{thread} a versão paralela é de 13 a 15 vezes mais lenta que a sequencial nesse tamanho, e de 90 a 170 vezes em $N = 10^3$. Esse custo não depende de $N$, por isso domina quando o cálculo leva poucos microssegundos. A paralelização só compensa com vetores grandes.
+
+O segundo padrão é o limite imposto pela memória. No produto escalar, cada par de elementos exige duas leituras da memória e apenas uma multiplicação e uma soma, de modo que o processador passa boa parte do tempo esperando dados. Quando várias \textit{threads} acessam a memória ao mesmo tempo, elas disputam a mesma largura de banda, e o ganho cresce bem menos que o número de \textit{threads}. Essa é a explicação mais provável para o notebook estabilizar o speedup a partir de 2 \textit{threads}. Trata-se de uma hipótese, que só poderia ser confirmada com a medição da largura de banda de cada máquina.
+
+O terceiro padrão é que o número de núcleos, sozinho, não determina o ganho. Em $N = 10^7$, o maior speedup foi de 1,30 no notebook, com 4 \textit{threads} (eficiência de 0,32), e de 1,89 no Codespace, com 2 \textit{threads} (eficiência de 0,95). O Ryzen 5 5600, que tem o maior número de núcleos lógicos (12), não obteve ganho nesse tamanho: o maior speedup foi de 0,98, com 2 \textit{threads}. Em $N = 10^6$, o Ryzen chegou a 1,86 com 4 \textit{threads}, o maior valor do conjunto. Assim, a faixa de tamanhos em que o paralelo compensa depende da máquina, e não só do número de núcleos.
+
+Duas observações precisam ser feitas sobre o Codespace. Primeiro, a VM reporta uma topologia de um núcleo com dois threads, que não é compatível com o speedup de 1,89 medido; por isso não usamos essa topologia para explicar o resultado. Segundo, o processador do Codespace muda entre sessões, de modo que os resultados dessa máquina devem ser lidos como medições de uma configuração virtual, e não de um hardware fixo.
+
+A escolha do tempo mínimo como referência também merece destaque. Pela média, o speedup do notebook em $N = 10^7$ com 2 \textit{threads} é 1,20, contra 1,26 pelo mínimo. A diferença vem de execuções lentas esporádicas, que afetam mais a média que o mínimo. Em $N = 10^6$, as diferenças entre rodadas de medição são maiores, o que mostra que esse tamanho está próximo do ponto de equilíbrio entre o custo da paralelização e o ganho obtido.
+
+Em síntese, para o produto escalar em Java, a versão paralela só traz ganho para vetores grandes, e o ganho máximo observado (1,89) ocorreu em uma máquina virtual de duas vCPUs. Nas máquinas com mais núcleos, o limite foi imposto pela memória, e não pelo número de \textit{threads}.
 
 %==========================================================
 \section{Questão 2: Multiplicação de Matrizes}
