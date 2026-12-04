@@ -1,5 +1,5 @@
 
-## codespace_2vcpu - AMD EPYC 9V74 80-Core Processor (2 nucleos logicos, ? repeticoes)
+## codespace_2vcpu - AMD EPYC 9V74 80-Core Processor (2 nucleos logicos, 30 repeticoes)
 
 ### REFERENCIA: tempo minimo (s) - paralelo
 
