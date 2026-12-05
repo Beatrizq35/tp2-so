@@ -11,20 +11,24 @@
 \usepackage{tabularx}
 
 \sloppy
+\raggedbottom
 
 % Marcador para o que ainda precisa ser preenchido (aparece em vermelho no PDF)
 \newcommand{\todo}[1]{\textcolor{red}{\textbf{[#1]}}}
 
 \title{Programação Paralela com \textit{Threads}: Produto Escalar, Multiplicação de Matrizes e um Jogo no Estilo \textit{Asteroids}}
 
-\author{Beatriz Quaresma Athaide\inst{1}, Ruthelene Rodrigues Farias\inst{1},
-Jonathas Monteiro da Trindade\inst{1}, Letícia Araújo\inst{1}\\
-% Letícia: conferir o sobrenome completo e incluir o e-mail dela em \email{...} abaixo
-}
+\author{\begin{tabular}[t]{c}
+Beatriz Quaresma Athaide\inst{1}, Jonathas Monteiro da Trindade\inst{1},\\
+Letícia Araújo de Oliveira\inst{1}, Ruthelene Rodrigues Farias\inst{1}
+\end{tabular}}
 
 \address{Instituto de Computação -- Universidade Federal do Amazonas (UFAM)\\
 Manaus -- AM -- Brasil
-\email{\{beatriz.quaresma,ruthelene.farias,jonathas.trindade\}@icomp.ufam.edu.br}
+\email{\begin{tabular}{c}
+\{beatriz.quaresma,leticia.oliveira\}@icomp.ufam.edu.br\\
+\{jonathas.trindade,ruthelene.farias\}@icomp.ufam.edu.br
+\end{tabular}}
 }
 
 \begin{document}
@@ -32,11 +36,11 @@ Manaus -- AM -- Brasil
 \maketitle
 
 \begin{abstract}
-This report presents the results of Practical Assignment 2 of the Operating Systems course, which explores parallel programming with threads in Java using the \texttt{Thread} class. We implemented sequential and parallel versions of the dot product and of matrix multiplication, evaluating execution time and speedup on different CPUs and thread counts. We also developed a multithreaded game inspired by \textit{Asteroids} to illustrate the use of threads in interactive applications. In the dot product, the parallel version brought significant gains only for large vectors (at least $10^6$ elements), reaching a speedup (based on minimum time) of up to 1.89 with 2 threads for $10^7$ elements on a virtual machine with 2 vCPUs. In matrix multiplication, the best configuration on an Apple M3 reached a speedup of up to 3.31 with 8 threads (2.77 for $2000 \times 2000$ matrices). In the game, the threaded version kept the longest screen stall below 70~ms, against about 1.6~s in the sequential version during saving, and the benchmark reached speedups of up to 4.61 with 12 threads.
+This report presents the results of Practical Assignment 2 of the Operating Systems course, which explores parallel programming with threads in Java using the \texttt{Thread} class. We implemented sequential and parallel versions of the dot product and of matrix multiplication, evaluating execution time and speedup on different CPUs and thread counts. We also developed a multithreaded game inspired by \textit{Asteroids} to illustrate the use of threads in interactive applications. In the dot product, the parallel version brought gains only for large vectors (at least $10^6$ elements), reaching a speedup (based on minimum time) of up to 1.89 with 2 threads for $10^7$ elements on a virtual machine with 2 vCPUs. In matrix multiplication, for $2000 \times 2000$ matrices, the best configuration reached a speedup (based on mean time) of 2.77 with 8 threads on an Apple M3, 7.08 with 12 threads on a Ryzen 5 5600 and 1.32 with 2 threads on a virtual machine with 2 vCPUs; the loop order had a larger effect than the work division strategy. In the game, on the Ryzen 5 5600, the threaded version kept the longest screen stall at 21~ms, against about 1.6~s in the sequential version during saving, and the benchmark reached speedups of up to 4.61 with 12 threads (2.83 on an Intel Core i3-1215U, where the parallel versions were slower than the sequential one for 8000 bodies).
 \end{abstract}
 
 \begin{resumo}
-Este relatório apresenta os resultados do Trabalho Prático 2 da disciplina de Sistemas Operacionais, que explora a programação paralela com \textit{threads} em Java por meio da classe \texttt{Thread}. Foram implementadas versões sequencial e paralela do produto escalar e da multiplicação de matrizes, avaliando-se o tempo de execução e a aceleração (\textit{speedup}) em diferentes CPUs e quantidades de \textit{threads}. Também foi desenvolvido um jogo multithread inspirado em \textit{Asteroids} para ilustrar o uso de \textit{threads} em aplicações interativas. No produto escalar, a versão paralela só trouxe ganho expressivo para vetores grandes (pelo menos $10^6$ elementos), com \textit{speedup} (calculado pelo tempo mínimo) de até 1,89 com 2 \textit{threads} para $10^7$ elementos em uma máquina virtual com 2 vCPUs. Na multiplicação de matrizes, a melhor configuração em um Apple M3 alcançou \textit{speedup} de até 3,31 com 8 \textit{threads} (2,77 para matrizes $2000 \times 2000$). No jogo, a versão com \textit{threads} manteve a maior travada da tela abaixo de 70~ms, contra cerca de 1,6~s na versão sequencial durante o salvamento, e o \textit{benchmark} alcançou \textit{speedup} de até 4,61 com 12 \textit{threads}.
+Este relatório apresenta os resultados do Trabalho Prático 2 da disciplina de Sistemas Operacionais, que explora a programação paralela com \textit{threads} em Java por meio da classe \texttt{Thread}. Foram implementadas versões sequencial e paralela do produto escalar e da multiplicação de matrizes, avaliando-se o tempo de execução e a aceleração (\textit{speedup}) em diferentes CPUs e quantidades de \textit{threads}. Também foi desenvolvido um jogo multithread inspirado em \textit{Asteroids} para ilustrar o uso de \textit{threads} em aplicações interativas. No produto escalar, a versão paralela só trouxe ganho para vetores grandes (pelo menos $10^6$ elementos), com \textit{speedup} (calculado pelo tempo mínimo) de até 1,89 com 2 \textit{threads} para $10^7$ elementos em uma máquina virtual com 2 vCPUs. Na multiplicação de matrizes, para matrizes $2000 \times 2000$, a melhor configuração alcançou \textit{speedup} (calculado pelo tempo médio) de 2,77 com 8 \textit{threads} em um Apple M3, 7,08 com 12 \textit{threads} em um Ryzen 5 5600 e 1,32 com 2 \textit{threads} em uma máquina virtual com 2 vCPUs; a ordem dos laços teve mais efeito que a estratégia de divisão do trabalho. No jogo, no Ryzen 5 5600, a versão com \textit{threads} manteve a maior travada da tela em 21~ms, contra cerca de 1,6~s na versão sequencial durante o salvamento, e o \textit{benchmark} alcançou \textit{speedup} de até 4,61 com 12 \textit{threads} (2,83 em um Intel Core i3-1215U, no qual as versões paralelas foram mais lentas que a sequencial para 8000 corpos).
 \end{resumo}
 
 %==========================================================
@@ -45,7 +49,7 @@ Este relatório apresenta os resultados do Trabalho Prático 2 da disciplina de 
 
 O objetivo deste trabalho é proporcionar experiência prática com o uso de \textit{threads} para processamento paralelo. O trabalho é composto por três questões: (1) produto escalar entre dois vetores; (2) multiplicação de duas matrizes; e (3) uma aplicação simulada, na qual o uso de \textit{threads} traz vantagens, escolhida pela equipe como um jogo no estilo \textit{Asteroids}.
 
-Todas as implementações foram feitas em linguagem Java, utilizando a classe \texttt{java.lang.Thread}~\cite{goetz2006,oracle-concurrency}. Para as questões 1 e 2, a métrica de desempenho utilizada é a aceleração (\textit{speedup}), definida como
+Todas as implementações foram feitas em linguagem Java, utilizando a classe \texttt{java.lang.Thread}~\cite{goetz2006,oracle-concurrency}; na Questão 3 também foram usados mecanismos de sincronização de \texttt{java.util.concurrent} (\texttt{ReentrantLock} e \texttt{CyclicBarrier}). Para as Questões 1 e 2, e para a avaliação de desempenho da Questão 3, a métrica utilizada é a aceleração (\textit{speedup}), definida como
 \begin{equation}
 S_p = \frac{T_s}{T_p},
 \end{equation}
@@ -60,36 +64,40 @@ As seções seguintes descrevem o ambiente e a metodologia de medição (Seção
 Para que os resultados das diferentes máquinas fossem comparáveis, a equipe adotou o seguinte padrão de medição nos experimentos das Questões 1 e 2:
 
 \begin{itemize}
-  \item Linguagem Java (JDK 26.0.1 no computador da Beatriz; Temurin 25.0.5 no notebook da Ruthelene e \textit{build} da Microsoft 25.0.5 no \textit{Codespace}; \todo{confirmar a versão usada na máquina da Leticia na Questão 1; o README da Questão 3 informa Temurin 21.0.13.1 nesse computador}), compilada com \texttt{javac} e executada com \texttt{java};
-  \item Tempo medido com \texttt{System.nanoTime()}, considerando apenas a região de cálculo (sem a alocação e inicialização dos dados);
-  \item Como a JVM otimiza o código em tempo de execução (compilação \textit{just-in-time}, JIT), cada programa executa o cálculo repetidamente \textbf{sem medir} (aquecimento por tempo, de cerca de 1~s ou mais) antes das medições, para evitar que o tempo de interpretação inicial distorça os resultados. Uma única execução de aquecimento mostrou-se insuficiente (Seção~\ref{sec:q2}). Na Questão 2, para que a comparação fosse justa, a versão sequencial executa o cálculo pela mesma rotina, linha a linha, usada pelas \textit{threads} da versão paralela, de modo que a JVM otimize as duas da mesma forma;
+  \item Linguagem Java, compilada com \texttt{javac} e executada com \texttt{java}, com as opções padrão da JVM (nenhuma \textit{flag} foi usada). A versão do JDK variou entre as máquinas: OpenJDK 26.0.1 (Homebrew) no computador da Beatriz; Temurin 25.0.5.1 no notebook da Ruthelene; Temurin 21.0.13.1 nos computadores da Leticia e do Jonathas; e \textit{build} da Microsoft 25.0.5 no \textit{Codespace} (nas sessões consultadas);
+  \item Todos os computadores estavam ligados à tomada durante as medições. No Windows, o plano de energia era \textit{Alto desempenho} nos computadores da Ruthelene e da Leticia e o plano do fabricante (\textit{SAMSUNG MODE}) no notebook do Jonathas; o Mac da Beatriz estava no modo de energia padrão;
+  \item Tempo medido com \texttt{System.nanoTime()}, considerando apenas a região de cálculo (sem a alocação e inicialização dos dados). Nas versões paralelas, o tempo inclui a criação e a espera (\texttt{join()}) das \textit{threads};
+  \item Como a JVM otimiza o código em tempo de execução (compilação \textit{just-in-time}, JIT), cada programa executa o cálculo repetidamente \textbf{sem medir} (aquecimento por tempo, de cerca de 1~s ou mais) antes das medições, para evitar que o tempo de interpretação inicial distorça os resultados. Na Questão 2, para que a comparação fosse justa, a versão sequencial executa o cálculo pela mesma rotina, linha a linha, usada pelas \textit{threads} da versão paralela, de modo que a JVM otimize as duas da mesma forma;
   \item Cada configuração foi medida em até \textbf{30 execuções} (após o aquecimento). Na Questão 1, o valor de referência é o \textbf{tempo mínimo}, por ser menos sensível a interrupções do sistema operacional, e a média é reportada para comparação. Na Questão 2, é reportada a média dos tempos e, para os tamanhos grandes, a medição é interrompida após no mínimo 5 execuções se o tempo medido acumulado ultrapassar 10~s;
   \item Os dados de entrada são gerados de forma determinística, de modo que todas as versões operam sobre os mesmos valores;
-  \item A correção das versões paralelas foi verificada comparando um \textit{checksum} do resultado com o da versão sequencial.
+  \item Nas Questões 1 e 2, a correção das versões paralelas foi verificada comparando um \textit{checksum} do resultado com o da versão sequencial. Na Questão 3, as duas versões usam a mesma classe de regras do jogo (\texttt{Mundo}), e o \textit{benchmark} não compara resultados.
 \end{itemize}
 
-A Questão 3 usa uma metodologia própria, descrita na Seção~\ref{sec:q3}: o \textit{benchmark} mede 30 quadros por execução. No Intel Core i3-1215U, são realizadas 5 repetições por configuração, com apresentação da mediana dos tempos; no Ryzen 5 5600, o \textit{benchmark} completo foi executado 3 vezes, e a tabela apresenta a mediana dos resultados. A responsividade é medida pelo próprio jogo, considerando a maior travada da tela e o maior atraso do teclado. Os programas da Questão 3 foram compilados e executados com o JDK Temurin 21.0.13.1, no Windows 11 (Home no notebook do Jonathas e Pro no \textit{desktop} da Leticia, este com o plano de energia ``Alto desempenho'').
+A Questão 3 usa uma metodologia própria, descrita na Seção~\ref{sec:q3}. O \textit{benchmark} mede 30 quadros por execução. Para cada tamanho, a JVM é aquecida antes da medição (1~s do sequencial e 0,5~s do paralelo para cada quantidade de \textit{threads}); em seguida são feitas 5 repetições por configuração, com coleta de lixo forçada antes de cada uma, e o valor reportado é a mediana. As duas máquinas da Questão 3 (i3-1215U e Ryzen 5 5600) usaram esse mesmo \textit{benchmark}. A responsividade é medida pelo próprio jogo, considerando a maior travada da tela e o maior atraso do teclado. Os programas da Questão 3 foram compilados e executados com o JDK Temurin 21.0.13.1, no Windows 11 (Home no notebook do Jonathas e Pro no \textit{desktop} da Leticia).
 
 A Tabela~\ref{tab:maquinas} apresenta as máquinas utilizadas nos experimentos e a questão em que cada uma foi usada.
 
 \begin{table}[H]
 \centering
-\small
-\setlength{\tabcolsep}{5pt}
-\caption{Computadores utilizados nos experimentos.}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Computadores utilizados nos experimentos e questão em que cada um foi usado.}
 \label{tab:maquinas}
-\begin{tabularx}{\textwidth}{l X c c l c}
+\begin{tabularx}{\textwidth}{l >{\raggedright\arraybackslash}X c c r >{\raggedright\arraybackslash}X c}
 \toprule
-\textbf{Máquina} & \textbf{Processador} & \textbf{Núcleos} & \textbf{Lógicos} & \textbf{SO} & \textbf{Questão} \\
+\textbf{Máquina} & \textbf{Processador} & \textbf{Núcl.} & \textbf{Lóg.} & \textbf{RAM} & \textbf{SO} & \textbf{Questão} \\
 \midrule
-Beatriz     & Apple M3 (MacBook Air 13", 2024, 16~GB) & 8 & 8 & macOS 26.5.2 & 2 \\
-Ruthelene   & Intel Core i5-8265U (8ª geração, 1,60~GHz, 6~MB de L3) & 4 & 8 & Windows \todo{versão} & 1 \\
-Ruthelene (\textit{Codespace}) & AMD EPYC 9V74 (máquina virtual) & -- & 2 & Ubuntu 24.04 & 1 \\
-Leticia     & AMD Ryzen 5 5600 (\textit{desktop}, 3,5~GHz base) & 6 & 12 & Windows 11 Pro & 1 e 3 \\
-Jonathas    & Intel Core i3-1215U (12ª geração, híbrido) & 6 & 8 & Windows 11 Home & 3 \\
+Beatriz   & Apple M3 & 8 & 8 & 16~GB & macOS 27.2.1 & 2 \\
+Ruthelene & Intel Core i5-8265U & 4 & 8 & 7,8~GB & Windows 10 Home & 1 \\
+\textit{Codespace} da Ruthelene & AMD EPYC 9V74 (máquina virtual) & -- & 2 & 7,8~GiB & Ubuntu 24.04.5 & 1 \\
+\textit{Codespace} da Leticia & AMD EPYC 7763 (máquina virtual) & -- & 2 & 7,8~GiB & Ubuntu 24.04.5 & 2 \\
+Leticia   & AMD Ryzen 5 5600 & 6 & 12 & 15,9~GB & Windows 11 Pro & 1, 2 e 3 \\
+Jonathas  & Intel Core i3-1215U & 6 & 8 & 3,7~GB & Windows 11 Home & 3 \\
 \bottomrule
 \end{tabularx}
 \end{table}
+
+Detalhes das máquinas: o computador da Beatriz é um MacBook Air 13" (2024) e o da Ruthelene tem processador de 8ª geração, a 1,60~GHz. As memórias \textit{cache} L2 e L3 são, respectivamente, de 1~MB e 6~MB no i5-8265U, de 3~MB e 32~MB no Ryzen 5 5600 (\textit{desktop}, 3,5~GHz de base), de 4,5~MB e 10~MB no i3-1215U (12ª geração, híbrido) e de 512~KiB e 32~MiB no \textit{Codespace} da Leticia. Os dois \textit{Codespaces} são máquinas virtuais de 2 vCPUs, criados em sessões distintas: o da Ruthelene (EPYC 9V74) foi usado na Questão 1 e o da Leticia (EPYC 7763) na Questão 2.
 
 %==========================================================
 \section{Questão 1: Produto Escalar}
@@ -113,7 +121,7 @@ A Figura~\ref{fig:q1-tempo-geral} mostra o tempo mínimo em função de $N$ para
 \begin{figure}[H]
 \centering
 \IfFileExists{prism-uploads/q1_tempo_vs_tamanho.png}
-{\includegraphics[width=.8\textwidth]{figuras/q1_tempo_vs_tamanho.png}}
+{\includegraphics[width=.8\textwidth]{prism-uploads/q1_tempo_vs_tamanho.png}}
 {\fbox{\parbox{.8\textwidth}{\centering \todo{Ruthelene: enviar o arquivo figuras/q1\_tempo\_vs\_tamanho.png para o Prism}}}}
 \caption{Questão 1: tempo mínimo em função do tamanho do vetor $N$ (escalas logarítmicas), para o programa sequencial e o paralelo com número de \textit{threads} igual ao de processadores lógicos de cada máquina.}
 \label{fig:q1-tempo-geral}
@@ -259,7 +267,7 @@ $10^7$ & 13952 & 0,993 & 1,266 & 1,147 & 1,360 & 1,286 \\
 
 \subsection{Análise}
 
-Os resultados mostram três padrões principais. O primeiro é o custo fixo de criar e juntar \textit{threads}: para $N \le 10^4$, o \textit{speedup} fica abaixo de 0,15 nas três máquinas, e mesmo com 1 \textit{thread} a versão paralela é de 13 a 15 vezes mais lenta que a sequencial em $N = 10^4$, pelo tempo mínimo, e de 90 a 170 vezes em $N = 10^3$. Esse custo não depende de $N$, por isso domina quando o cálculo leva poucos microssegundos. Ele cresce com a quantidade de \textit{threads}: com $N=10^3$, o tempo médio na máquina da Leticia foi de 108~$\mu$s (1 \textit{thread}) para 1160~$\mu$s (24), e no notebook de 175~$\mu$s para 1531~$\mu$s (16). A paralelização só compensa com vetores grandes.
+Os resultados mostram três padrões principais. O primeiro é o custo fixo de criar e juntar \textit{threads}: para $N \le 10^4$, o \textit{speedup} fica abaixo de 0,15 nas três máquinas, e mesmo com 1 \textit{thread} a versão paralela é de 13 a 15 vezes mais lenta que a sequencial em $N = 10^4$, pelo tempo mínimo, e de 90 a 150 vezes em $N = 10^3$. Esse custo não depende de $N$, por isso domina quando o cálculo leva poucos microssegundos. Ele cresce com a quantidade de \textit{threads}: com $N=10^3$, o tempo médio na máquina da Leticia foi de 108~$\mu$s (1 \textit{thread}) para 1160~$\mu$s (24), e no notebook de 175~$\mu$s para 1531~$\mu$s (16). A paralelização só compensa com vetores grandes.
 
 O segundo padrão é o limite imposto pela memória. No produto escalar, cada par de elementos exige duas leituras da memória e apenas uma multiplicação e uma soma, de modo que o processador passa boa parte do tempo esperando dados. Quando várias \textit{threads} acessam a memória ao mesmo tempo, elas disputam a mesma largura de banda, e o ganho cresce bem menos que o número de \textit{threads}. Essa é a explicação mais provável para o notebook estabilizar o \textit{speedup} a partir de 2 \textit{threads}: com $N=10^7$, ele fica entre 1,23 e 1,29 para 2, 4, 8 e 16 \textit{threads}, pelo tempo mínimo. Trata-se de uma hipótese, que só poderia ser confirmada com a medição da largura de banda de cada máquina.
 
@@ -267,9 +275,9 @@ O terceiro padrão é que o número de núcleos, sozinho, não determina o ganho
 
 Usar mais \textit{threads} que processadores lógicos não trouxe vantagem. Pela média, no \textit{Codespace} 4 \textit{threads} ficaram abaixo de 2 (1,50 contra 1,76 para $N=10^7$); no notebook, 16 ficaram abaixo de 8 (1,29 contra 1,36); e na máquina da Leticia, 24 ficaram abaixo de 12 para $N=10^6$ (0,54 contra 0,90). Além disso, com $N=10^7$, a versão paralela com 1 \textit{thread} teve \textit{speedup} médio de 0,87 a 0,99, ou seja, foi igual ou mais lenta que a sequencial.
 
-Duas observações precisam ser feitas sobre o \textit{Codespace}. Primeiro, a máquina virtual reporta uma topologia de um núcleo com duas \textit{threads}, que não é compatível com o \textit{speedup} de 1,89 medido; por isso não usamos essa topologia para explicar o resultado. Segundo, o processador do \textit{Codespace} pode mudar entre sessões, de modo que os resultados dessa máquina devem ser lidos como medições de uma configuração virtual, e não de um \textit{hardware} fixo.
+Uma observação sobre o \textit{Codespace}: o processador dessa máquina virtual pode mudar entre sessões (EPYC 9V74 nas medições da Questão 1 e EPYC 7763 em sessões posteriores), de modo que seus resultados devem ser lidos como medições de uma configuração virtual, e não de um \textit{hardware} fixo.
 
-A escolha do tempo mínimo como referência também merece destaque, mas os dados da rodada final do notebook não mostram um viés fixo entre média e mínimo. Em $N = 10^7$ com 2 \textit{threads}, o \textit{speedup} é 1,27 pela média e 1,23 pelo mínimo. Nas medições anteriores, a diferença apontava no sentido oposto, o que indica que o ruído muda de uma rodada para outra. Por isso, o mínimo é usado como referência por ser menos sensível a interrupções do sistema, e não porque a média seja sistematicamente enviesada. Em $N = 10^6$, as diferenças entre rodadas de medição são maiores, o que mostra que esse tamanho está próximo do ponto de equilíbrio entre o custo da paralelização e o ganho obtido. Como $T_s$ foi registrado com resolução de 1~$\mu$s, os \textit{speedups} para $N=10^3$ e $10^4$ têm baixa precisão.
+O tempo mínimo é usado como referência por ser menos sensível a interrupções do sistema, mas ele não impõe um viés fixo em relação à média. No notebook, com $N=10^7$, o \textit{speedup} de 4 \textit{threads} é 1,15 pela média e 1,29 pelo mínimo, enquanto o de 8 \textit{threads} é 1,36 pela média e 1,27 pelo mínimo: a diferença muda de sentido na mesma rodada, o que indica ruído de medição e não um efeito sistemático. Como $T_s$ foi registrado com resolução de 1~$\mu$s, os \textit{speedups} para $N=10^3$ e $10^4$ têm baixa precisão.
 
 Em síntese, para o produto escalar em Java, a versão paralela só traz ganho expressivo para vetores grandes, e o ganho máximo observado (1,89) ocorreu em uma máquina virtual de duas vCPUs. Nas máquinas com mais núcleos, a hipótese mais provável é que o limite tenha sido imposto pela memória, e não pelo número de \textit{threads}.
 %==========================================================
@@ -295,41 +303,73 @@ Cada estratégia pode ser combinada com as duas ordens de laços (\texttt{ijk} e
 
 \subsection{Metodologia dos experimentos}
 
-Foram executados, na máquina da Beatriz (Tabela~\ref{tab:maquinas}), todos os experimentos do \textit{script} \texttt{run\_bench.sh} \todo{e nas demais máquinas, se houver resultados da Questão 2 deles}, que varia:
+Foram executados, em três máquinas (Tabela~\ref{tab:maquinas}), todos os experimentos do \textit{script} \texttt{run\_bench.sh}: o MacBook com Apple M3 da Beatriz, o computador com Ryzen 5 5600 da Leticia e o \textit{Codespace} da Leticia (2 vCPUs). O \textit{script} varia:
 \begin{itemize}
   \item o tamanho das matrizes: $N \in \{200, 400, 600, 800, 1000, 1500, 2000\}$;
-  \item o número de \textit{threads}: 1, 2, 4, 8 (igual ao número de núcleos lógicos do computador) e 16 (o dobro);
+  \item o número de \textit{threads}: 1, 2, 4, o número de processadores lógicos da máquina e o dobro desse número, ou seja, 1, 2, 4, 8 e 16 no Apple M3 (8 processadores lógicos); 1, 2, 4, 12 e 24 no Ryzen 5 5600 (12); e 1, 2 e 4 no \textit{Codespace} (2);
   \item a estratégia de divisão (linhas, cíclica, blocos) e a ordem dos laços (\texttt{ijk}, \texttt{ikj});
-  \item o tamanho do bloco $BS \in \{16, 32, 64, 128, 256\}$ para a estratégia de blocos, com $N=1000$, 8 \textit{threads} e ordem \texttt{ikj}.
+  \item o tamanho do bloco $BS \in \{16, 32, 64, 128, 256\}$ para a estratégia de blocos, com $N=1000$, ordem \texttt{ikj} e número de \textit{threads} igual ao de processadores lógicos (8, 12 e 2, respectivamente).
 \end{itemize}
-O tempo $T_s$ usado no cálculo do \textit{speedup} é o da \textbf{melhor} versão sequencial (menor tempo entre \texttt{ijk} e \texttt{ikj}) para o mesmo $N$, de modo a não inflar a aceleração comparando com uma versão sequencial ineficiente. Também foi calculado o \textit{speedup} em relação à versão sequencial com a mesma ordem de laços, para isolar o ganho devido exclusivamente ao paralelismo.
+O tempo de referência de cada configuração é a média das repetições. O tempo $T_s$ usado no cálculo do \textit{speedup} é o da \textbf{melhor} versão sequencial (menor tempo médio entre \texttt{ijk} e \texttt{ikj}) para o mesmo $N$ e a mesma máquina, de modo a não inflar a aceleração comparando com uma versão sequencial ineficiente. Também foi calculado o \textit{speedup} em relação à versão sequencial com a mesma ordem de laços, para isolar o ganho devido exclusivamente ao paralelismo.
 
 \subsection{Resultados}
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=.8\textwidth]{prism-uploads/grafico_tempo_beatriz_2.png}
-\caption{Questão 2: tempo de execução $\times$ tamanho da matriz (melhor versão sequencial e melhor configuração paralela com 8 \textit{threads}).}
+\begin{minipage}{.32\textwidth}\centering
+\includegraphics[width=\linewidth]{prism-uploads/grafico_tempo_beatriz_2.png}\\
+{\scriptsize (a) Beatriz (Apple M3)}
+\end{minipage}\hfill
+\begin{minipage}{.32\textwidth}\centering
+\IfFileExists{prism-uploads/q2_grafico_tempo_leticia.png}
+{\includegraphics[width=\linewidth]{prism-uploads/q2_grafico_tempo_leticia.png}}
+{\fbox{\parbox{.9\linewidth}{\scriptsize \todo{enviar q2\_grafico\_tempo\_leticia.png}}}}\\
+{\scriptsize (b) Leticia (Ryzen 5 5600)}
+\end{minipage}\hfill
+\begin{minipage}{.32\textwidth}\centering
+\IfFileExists{prism-uploads/q2_grafico_tempo_codespace_2vcpu.png}
+{\includegraphics[width=\linewidth]{prism-uploads/q2_grafico_tempo_codespace_2vcpu.png}}
+{\fbox{\parbox{.9\linewidth}{\scriptsize \todo{enviar q2\_grafico\_tempo\_codespace\_2vcpu.png}}}}\\
+{\scriptsize (c) \textit{Codespace} (2 vCPUs)}
+\end{minipage}
+\caption{Questão 2: tempo de execução $\times$ tamanho da matriz (melhor versão sequencial e melhor configuração paralela com número de \textit{threads} igual ao de processadores lógicos), por máquina.}
 \label{fig:q2-tempo}
 \end{figure}
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=.8\textwidth]{prism-uploads/grafico_speedup_beatriz_2.png}
-\caption{Questão 2: \textit{speedup} da melhor configuração paralela em função do número de \textit{threads}, para cada tamanho $N$. A linha tracejada indica o \textit{speedup} ideal.}
+\begin{minipage}{.32\textwidth}\centering
+\includegraphics[width=\linewidth]{prism-uploads/grafico_speedup_beatriz_2.png}\\
+{\scriptsize (a) Beatriz (Apple M3)}
+\end{minipage}\hfill
+\begin{minipage}{.32\textwidth}\centering
+\IfFileExists{prism-uploads/q2_grafico_speedup_leticia.png}
+{\includegraphics[width=\linewidth]{prism-uploads/q2_grafico_speedup_leticia.png}}
+{\fbox{\parbox{.9\linewidth}{\scriptsize \todo{enviar q2\_grafico\_speedup\_leticia.png}}}}\\
+{\scriptsize (b) Leticia (Ryzen 5 5600)}
+\end{minipage}\hfill
+\begin{minipage}{.32\textwidth}\centering
+\IfFileExists{prism-uploads/q2_grafico_speedup_codespace_2vcpu.png}
+{\includegraphics[width=\linewidth]{prism-uploads/q2_grafico_speedup_codespace_2vcpu.png}}
+{\fbox{\parbox{.9\linewidth}{\scriptsize \todo{enviar q2\_grafico\_speedup\_codespace\_2vcpu.png}}}}\\
+{\scriptsize (c) \textit{Codespace} (2 vCPUs)}
+\end{minipage}
+\caption{Questão 2: \textit{speedup} da melhor configuração paralela em função do número de \textit{threads}, para cada tamanho $N$, por máquina. A linha tracejada indica o \textit{speedup} ideal.}
 \label{fig:q2-speedup}
 \end{figure}
 
 \begin{table}[H]
 \centering
 \small
-\caption{Questão 2: \textit{speedup} da melhor configuração paralela para $N=2000$, por máquina e número de \textit{threads}.}
+\caption{Questão 2: \textit{speedup} da melhor configuração paralela para $N=2000$, por máquina e número de \textit{threads} (``--'': não testado).}
 \label{tab:q2-speedup}
-\begin{tabular}{lrrrrr}
+\begin{tabular}{lrrrrrrr}
 \toprule
-\textbf{Máquina} & \textbf{1} & \textbf{2} & \textbf{4} & \textbf{8} & \textbf{16} \\
+\textbf{Máquina} & \textbf{1} & \textbf{2} & \textbf{4} & \textbf{8} & \textbf{12} & \textbf{16} & \textbf{24} \\
 \midrule
-Beatriz & 0,85 & 1,51 & 2,07 & 2,77 & 2,38 \\
+Beatriz (Apple M3)           & 0,85 & 1,51 & 2,07 & 2,77 & -- & 2,38 & -- \\
+Leticia (Ryzen 5 5600)       & 0,99 & 1,95 & 3,73 & -- & 7,08 & -- & 7,24 \\
+\textit{Codespace} (2 vCPUs) & 1,11 & 1,32 & 1,32 & -- & -- & -- & -- \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -337,18 +377,36 @@ Beatriz & 0,85 & 1,51 & 2,07 & 2,77 & 2,38 \\
 \begin{table}[H]
 \centering
 \small
-\caption{Questão 2: comparação das estratégias de divisão (Beatriz, $N=2000$, $T=8$ \textit{threads}; $T_s=1{,}1689$~s da melhor versão sequencial).}
-\label{tab:q2-estrategias-beatriz}
+\caption{Questão 2: comparação das estratégias de divisão para $N=2000$, com número de \textit{threads} $T$ igual ao de processadores lógicos de cada máquina. $T_s$ é o da melhor versão sequencial: 1,1689~s (Apple M3), 3,4040~s (Ryzen 5 5600) e 4,7428~s (\textit{Codespace}).}
+\label{tab:q2-estrategias}
+\begin{tabular}{llrrrrrr}
+\toprule
+ & & \multicolumn{3}{c}{\textbf{Apple M3 ($T=8$)}} & \multicolumn{3}{c}{\textbf{Ryzen 5 5600 ($T=12$)}} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+\textbf{Estratégia} & \textbf{Ordem} & \textbf{Tempo (s)} & \textbf{$S_p$} & \textbf{$E_p$} & \textbf{Tempo (s)} & \textbf{$S_p$} & \textbf{$E_p$} \\
+\midrule
+Linhas contíguas & \texttt{ijk} & 1,6348 & 0,72 & 0,09 & 2,2928 & 1,48 & 0,12 \\
+Linhas contíguas & \texttt{ikj} & 0,4216 & 2,77 & 0,35 & 0,4813 & 7,07 & 0,59 \\
+Linhas cíclicas & \texttt{ijk} & 1,6213 & 0,72 & 0,09 & 2,2980 & 1,48 & 0,12 \\
+Linhas cíclicas & \texttt{ikj} & 0,4455 & 2,62 & 0,33 & 0,4807 & 7,08 & 0,59 \\
+Blocos & \texttt{ijk} & 1,4115 & 0,83 & 0,10 & 2,2223 & 1,53 & 0,13 \\
+Blocos & \texttt{ikj} & 0,6019 & 1,94 & 0,24 & 0,6670 & 5,10 & 0,43 \\
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
 \begin{tabular}{llrrr}
 \toprule
+ & & \multicolumn{3}{c}{\textbf{\textit{Codespace} ($T=2$)}} \\
+\cmidrule(lr){3-5}
 \textbf{Estratégia} & \textbf{Ordem} & \textbf{Tempo (s)} & \textbf{$S_p$} & \textbf{$E_p$} \\
 \midrule
-Linhas contíguas & \texttt{ijk} & 1,6348 & 0,72 & 0,09 \\
-Linhas contíguas & \texttt{ikj} & 0,4216 & 2,77 & 0,35 \\
-Linhas cíclicas & \texttt{ijk} & 1,6213 & 0,72 & 0,09 \\
-Linhas cíclicas & \texttt{ikj} & 0,4455 & 2,62 & 0,33 \\
-Blocos & \texttt{ijk} & 1,4115 & 0,83 & 0,10 \\
-Blocos & \texttt{ikj} & 0,6019 & 1,94 & 0,24 \\
+Linhas contíguas & \texttt{ijk} & 25,4280 & 0,19 & 0,09 \\
+Linhas contíguas & \texttt{ikj} & 3,6125 & 1,31 & 0,66 \\
+Linhas cíclicas & \texttt{ijk} & 25,7259 & 0,18 & 0,09 \\
+Linhas cíclicas & \texttt{ikj} & 3,5846 & 1,32 & 0,66 \\
+Blocos & \texttt{ijk} & 24,1027 & 0,20 & 0,10 \\
+Blocos & \texttt{ikj} & 4,8130 & 0,99 & 0,49 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -356,17 +414,19 @@ Blocos & \texttt{ikj} & 0,6019 & 1,94 & 0,24 \\
 \begin{table}[H]
 \centering
 \small
-\caption{Questão 2: efeito do tamanho do bloco (Beatriz, estratégia de blocos, $N=1000$, $T=8$ \textit{threads}, $T_s=0{,}1375$~s).}
-\label{tab:q2-blocos-beatriz}
-\begin{tabular}{rrr}
+\caption{Questão 2: efeito do tamanho do bloco ($BS$), estratégia de blocos, $N=1000$, ordem \texttt{ikj}, com número de \textit{threads} igual ao de processadores lógicos. $T_s$ da melhor versão sequencial: 0,1375~s (Apple M3), 0,3622~s (Ryzen 5 5600) e 0,5357~s (\textit{Codespace}).}
+\label{tab:q2-blocos}
+\begin{tabular}{rrrrrrr}
 \toprule
-\textbf{$BS$} & \textbf{Tempo (s)} & \textbf{$S_p$} \\
+ & \multicolumn{2}{c}{\textbf{Apple M3}} & \multicolumn{2}{c}{\textbf{Ryzen 5 5600}} & \multicolumn{2}{c}{\textbf{\textit{Codespace}}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+\textbf{$BS$} & \textbf{Tempo (s)} & \textbf{$S_p$} & \textbf{Tempo (s)} & \textbf{$S_p$} & \textbf{Tempo (s)} & \textbf{$S_p$} \\
 \midrule
-16 & 0,1024 & 1,34 \\
-32 & 0,0806 & 1,71 \\
-64 & 0,0732 & 1,88 \\
-128 & 0,0747 & 1,84 \\
-256 & 0,0752 & 1,83 \\
+16  & 0,1024 & 1,34 & 0,1023 & 3,54 & 0,6984 & 0,77 \\
+32  & 0,0806 & 1,71 & 0,1013 & 3,58 & 0,7290 & 0,73 \\
+64  & 0,0732 & 1,88 & 0,0942 & 3,84 & 0,6262 & 0,86 \\
+128 & 0,0747 & 1,84 & 0,0725 & 5,00 & 0,5636 & 0,95 \\
+256 & 0,0752 & 1,83 & 0,0758 & 4,78 & 0,4766 & 1,12 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -391,27 +451,68 @@ Blocos & \texttt{ikj} & 0,6019 & 1,94 & 0,24 \\
 \end{tabular}
 \end{table}
 
+\begin{table}[H]
+\centering
+\small
+\caption{Questão 2: \textit{speedup} da melhor configuração paralela por tamanho de matriz e número de \textit{threads} (Ryzen 5 5600, 12 processadores lógicos).}
+\label{tab:q2-speedup-n-ryzen}
+\begin{tabular}{rrrrrr}
+\toprule
+\textbf{$N$} & \textbf{1} & \textbf{2} & \textbf{4} & \textbf{12} & \textbf{24} \\
+\midrule
+200 & 1,14 & 1,99 & 2,85 & 2,97 & 2,09 \\
+400 & 1,14 & 2,10 & 4,27 & 4,87 & 4,80 \\
+600 & 1,09 & 2,10 & 3,35 & 5,05 & 5,82 \\
+800 & 1,11 & 2,14 & 3,73 & 5,27 & 5,79 \\
+1000 & 1,09 & 2,13 & 3,75 & 5,83 & 5,95 \\
+1500 & 1,11 & 2,22 & 3,98 & 6,59 & 6,44 \\
+2000 & 0,99 & 1,95 & 3,73 & 7,08 & 7,24 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Questão 2: \textit{speedup} da melhor configuração paralela por tamanho de matriz e número de \textit{threads} (\textit{Codespace}, 2 vCPUs).}
+\label{tab:q2-speedup-n-codespace}
+\begin{tabular}{rrrr}
+\toprule
+\textbf{$N$} & \textbf{1} & \textbf{2} & \textbf{4} \\
+\midrule
+200 & 1,27 & 1,62 & 1,23 \\
+400 & 1,48 & 1,46 & 1,37 \\
+600 & 1,22 & 1,23 & 1,18 \\
+800 & 1,22 & 1,23 & 1,22 \\
+1000 & 1,22 & 1,23 & 1,24 \\
+1500 & 1,15 & 1,27 & 1,27 \\
+2000 & 1,11 & 1,32 & 1,32 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \subsection{Análise}
 
+Salvo indicação em contrário, os valores citados a seguir referem-se ao Apple M3 da Beatriz; os do Ryzen 5 5600 e do \textit{Codespace} aparecem identificados.
+
 \begin{itemize}
-  \item \textbf{Melhor configuração:} para $N=2000$, o menor tempo foi de 0,4216~s, obtido com 8 \textit{threads}, divisão por linhas contíguas e ordem de laços \texttt{ikj}. Em relação à melhor versão sequencial ($T_s=1{,}1689$~s), isso corresponde a um \textit{speedup} de 2,77 e eficiência de 0,35 (Tabelas~\ref{tab:q2-speedup} e~\ref{tab:q2-estrategias-beatriz}). O maior \textit{speedup} de todos os experimentos foi 3,31, com $N=400$ e 8 \textit{threads} (Tabela~\ref{tab:q2-speedup-n}).
+  \item \textbf{Melhor configuração:} para $N=2000$, o menor tempo no Apple M3 foi de 0,4216~s, obtido com 8 \textit{threads}, divisão por linhas contíguas e ordem de laços \texttt{ikj}. Em relação à melhor versão sequencial ($T_s=1{,}1689$~s), isso corresponde a um \textit{speedup} de 2,77 e eficiência de 0,35 (Tabelas~\ref{tab:q2-speedup} e~\ref{tab:q2-estrategias}). O maior \textit{speedup} de todos os experimentos nessa máquina foi 3,31, com $N=400$ e 8 \textit{threads} (Tabela~\ref{tab:q2-speedup-n}). No Ryzen 5 5600, o menor tempo para $N=2000$ foi de 0,4701~s, com 24 \textit{threads}, linhas cíclicas e \texttt{ikj}, o que dá \textit{speedup} de 7,24; com 12 \textit{threads}, o melhor tempo foi 0,4807~s (\textit{speedup} de 7,08 e eficiência de 0,59). O 7,24 com 24 \textit{threads} e $N=2000$ é o maior \textit{speedup} de todos os experimentos no Ryzen (Tabela~\ref{tab:q2-speedup-n-ryzen}). No \textit{Codespace}, o menor tempo para $N=2000$ foi de 3,5846~s, com 2 \textit{threads}, linhas cíclicas e \texttt{ikj}, e \textit{speedup} de 1,32 (eficiência de 0,66).
 
-  \item \textbf{Número de \textit{threads} e núcleos:} para $N=2000$, o \textit{speedup} foi de 0,85 com 1 \textit{thread}, 1,51 com 2, 2,07 com 4 e 2,77 com 8, e a eficiência caiu de 0,76 (2 \textit{threads}) para 0,52 (4) e 0,35 (8). Com 1 \textit{thread}, a versão paralela foi mais lenta que a sequencial em todos os tamanhos: de 1\% a 9\% para $N \leq 1500$ e cerca de 17\% para $N=2000$ (1,3734~s contra 1,1689~s). O custo de criar uma única \textit{thread} é desprezível diante de tempos da ordem de 1~s, então ele não explica essa diferença, que cresce com $N$; não investigamos a causa. Com 16 \textit{threads}, o dobro do número de núcleos, o \textit{speedup} ficou abaixo do obtido com 8 em todos os tamanhos testados (2,38 contra 2,77 para $N=2000$), sem ganho por haver mais \textit{threads} que núcleos. O crescimento menor de 4 para 8 \textit{threads} (de 2,07 para 2,77) é compatível com a arquitetura do processador, com 4 núcleos de desempenho e 4 de eficiência, mas também pode estar ligado à largura de banda de memória, e os experimentos não separam essas duas causas.
+  \item \textbf{Número de \textit{threads} e núcleos:} no Apple M3, para $N=2000$, o \textit{speedup} foi de 0,85 com 1 \textit{thread}, 1,51 com 2, 2,07 com 4 e 2,77 com 8, e a eficiência caiu de 0,76 (2 \textit{threads}) para 0,52 (4) e 0,35 (8). Nessa máquina, com 1 \textit{thread}, a versão paralela foi mais lenta que a sequencial em todos os tamanhos: de 1\% a 9\% para $N \leq 1500$ e cerca de 17\% para $N=2000$ (1,3734~s contra 1,1689~s). O custo de criar uma única \textit{thread} é desprezível diante de tempos da ordem de 1~s, então ele não explica essa diferença, que cresce com $N$; não investigamos a causa. No Ryzen e no \textit{Codespace} ocorreu o contrário: com 1 \textit{thread}, o \textit{speedup} ficou entre 1,09 e 1,14 no Ryzen (exceto $N=2000$, com 0,99) e entre 1,11 e 1,48 no \textit{Codespace}, ou seja, a versão paralela com uma \textit{thread} foi igual ou mais rápida que a sequencial; também não investigamos a causa. No Apple M3, com 16 \textit{threads}, o dobro do número de processadores lógicos, o \textit{speedup} ficou abaixo do obtido com 8 em todos os tamanhos testados (2,38 contra 2,77 para $N=2000$). No Ryzen, o resultado com 24 \textit{threads} foi misto: ficou abaixo do obtido com 12 para $N=200$ (2,09 contra 2,97), $N=400$ (4,80 contra 4,87) e $N=1500$ (6,44 contra 6,59), e acima para $N$ de 600 a 1000 e $N=2000$ (por exemplo, 5,82 contra 5,05 em $N=600$ e 7,24 contra 7,08 em $N=2000$). No \textit{Codespace}, 4 \textit{threads} deram praticamente o mesmo \textit{speedup} que 2 para $N \geq 600$. No Apple M3, o crescimento menor de 4 para 8 \textit{threads} (de 2,07 para 2,77) é compatível com a arquitetura do processador, com 4 núcleos de desempenho e 4 de eficiência, mas também pode estar ligado à largura de banda de memória, e os experimentos não separam essas duas causas.
 
-  \item \textbf{Efeito da ordem dos laços:} com 8 \textit{threads} e $N=2000$, a ordem \texttt{ikj} foi cerca de 3,9 vezes mais rápida que a \texttt{ijk} nas linhas contíguas (0,4216~s contra 1,6348~s), cerca de 3,6 vezes nas cíclicas (0,4455~s contra 1,6213~s) e cerca de 2,3 vezes na divisão por blocos (0,6019~s contra 1,4115~s). Na ordem \texttt{ijk} a matriz $B$ é percorrida por colunas, o que causa muitos acessos fora da \textit{cache}; na \texttt{ikj} todos os acessos são sequenciais. Como o $T_s$ usado é o da melhor versão sequencial (\texttt{ikj}), as variantes \texttt{ijk} aparecem com \textit{speedup} menor que 1 na Tabela~\ref{tab:q2-estrategias-beatriz}; em relação à sequencial \texttt{ijk} (6,6154~s), elas alcançam de 4,0 a 4,7.
+  \item \textbf{Efeito da ordem dos laços:} no Apple M3, com 8 \textit{threads} e $N=2000$, a ordem \texttt{ikj} foi cerca de 3,9 vezes mais rápida que a \texttt{ijk} nas linhas contíguas (0,4216~s contra 1,6348~s), cerca de 3,6 vezes nas cíclicas (0,4455~s contra 1,6213~s) e cerca de 2,3 vezes na divisão por blocos (0,6019~s contra 1,4115~s). No Ryzen, com 12 \textit{threads}, a razão foi de cerca de 4,8 nas linhas contíguas e nas cíclicas e de cerca de 3,3 nos blocos; no \textit{Codespace}, com 2 \textit{threads}, foi de cerca de 7,0 nas linhas contíguas, 7,2 nas cíclicas e 5,0 nos blocos (Tabela~\ref{tab:q2-estrategias}). Na ordem \texttt{ijk} a matriz $B$ é percorrida por colunas, o que causa muitos acessos fora da \textit{cache}; na \texttt{ikj} todos os acessos são sequenciais. Como o $T_s$ usado é o da melhor versão sequencial (\texttt{ikj}), as variantes \texttt{ijk} aparecem com \textit{speedup} baixo na Tabela~\ref{tab:q2-estrategias}. Em relação à sequencial \texttt{ijk}, elas alcançam de 4,0 a 4,7 no Apple M3 (sequencial \texttt{ijk} de 6,6154~s) e cerca de 4,0 a 4,1 no Ryzen (9,0873~s). No \textit{Codespace} a conta é outra: a versão \texttt{ijk} com 2 \textit{threads} (24,1 a 25,7~s) foi mais lenta que a sequencial \texttt{ijk} (16,4439~s) e que a paralela com 1 \textit{thread} (14,2 a 16,6~s); não investigamos a causa, mas esse resultado mostra que, nessa máquina virtual, a ordem \texttt{ijk} não se beneficia de uma segunda \textit{thread}.
 
-  \item \textbf{Efeito da estratégia de divisão:} na ordem \texttt{ikj} com 8 \textit{threads}, as linhas contíguas (0,4216~s) foram cerca de 6\% mais rápidas que as cíclicas (0,4455~s). A diferença a favor das contíguas foi de cerca de 7\% com 2 \textit{threads} (0,7716~s contra 0,8266~s) e de cerca de 3,5\% com 4 (0,5649~s contra 0,5848~s), e com 16 \textit{threads} as duas ficaram equivalentes (0,4941~s e 0,4921~s). Como todas as linhas têm o mesmo custo, esperávamos desempenho igual; não investigamos a causa dessas diferenças pequenas. Na ordem \texttt{ikj}, a divisão por blocos com $BS=64$ foi cerca de 43\% mais lenta que as linhas contíguas (0,6019~s contra 0,4216~s). Na ordem \texttt{ijk}, ao contrário, os blocos foram a melhor estratégia (1,4115~s contra 1,6348~s das contíguas e 1,6213~s das cíclicas com 8 \textit{threads}, e 5,60~s contra 6,58~s das contíguas com 1 \textit{thread}), o que é compatível com melhor aproveitamento da \textit{cache} ao restringir os acessos às colunas de $B$ a um bloco.
+  \item \textbf{Efeito da estratégia de divisão:} no Apple M3, na ordem \texttt{ikj} com 8 \textit{threads}, as linhas contíguas (0,4216~s) foram cerca de 6\% mais rápidas que as cíclicas (0,4455~s). A diferença a favor das contíguas foi de cerca de 7\% com 2 \textit{threads} (0,7716~s contra 0,8266~s) e de cerca de 3,5\% com 4 (0,5649~s contra 0,5848~s), e com 16 \textit{threads} as duas ficaram equivalentes (0,4941~s e 0,4921~s). Considerando todas as combinações de $N$ e número de \textit{threads} na ordem \texttt{ikj}, a diferença mediana entre cíclicas e contíguas foi de 3,7\% a favor das contíguas no Apple M3, 0,6\% no Ryzen e $-0{,}8$\% (a favor das cíclicas) no \textit{Codespace}; as diferenças em configurações individuais variam de cerca de $-16$\% a $+36$\% e mudam de sinal. Como todas as linhas têm o mesmo custo, esperávamos desempenho igual; não investigamos a causa dessas diferenças. Na ordem \texttt{ikj}, a divisão por blocos com $BS=64$ foi mais lenta que as linhas contíguas nas três máquinas: cerca de 43\% no Apple M3 (0,6019~s contra 0,4216~s), 39\% no Ryzen (0,6670~s contra 0,4813~s) e 33\% no \textit{Codespace} (4,8130~s contra 3,6125~s). Na ordem \texttt{ijk}, ao contrário, os blocos foram a melhor estratégia nas três máquinas, com 1, 2 e 4 \textit{threads} e com o número de \textit{threads} igual ao de processadores lógicos (por exemplo, 1,4115~s contra 1,6348~s das contíguas e 1,6213~s das cíclicas no Apple M3 com 8 \textit{threads}, e 5,60~s contra 6,58~s das contíguas com 1 \textit{thread}). A única exceção foi o Ryzen com 24 \textit{threads} (2,3200~s contra 2,2937~s das contíguas). Isso é compatível com melhor aproveitamento da \textit{cache} ao restringir os acessos às colunas de $B$ a um bloco.
 
-  \item \textbf{Tamanho do bloco:} com $N=1000$ e 8 \textit{threads}, o tempo caiu de 0,1024~s ($BS=16$) para 0,0732~s ($BS=64$), uma redução de cerca de 29\%, e ficou entre 0,0732~s e 0,0752~s para $BS$ de 64 a 256 (Tabela~\ref{tab:q2-blocos-beatriz}). Essas três diferenças, de cerca de 3\%, são pequenas diante da variação entre execuções: a mesma configuração ($N=1000$, 8 \textit{threads}, blocos, \texttt{ikj}, $BS=64$) mediu 0,0593~s na varredura principal e 0,0732~s na varredura de blocos, diferença de cerca de 24\%. Por isso não afirmamos que um valor entre 64 e 256 seja melhor que outro. O valor $BS=64$, usado na comparação entre estratégias, está na faixa de melhor desempenho.
+  \item \textbf{Tamanho do bloco:} no Apple M3, com $N=1000$ e 8 \textit{threads}, o tempo caiu de 0,1024~s ($BS=16$) para 0,0732~s ($BS=64$), uma redução de cerca de 29\%, e ficou entre 0,0732~s e 0,0752~s para $BS$ de 64 a 256 (Tabela~\ref{tab:q2-blocos}). Essas três diferenças, de cerca de 3\%, são pequenas diante da variação entre execuções: a mesma configuração ($N=1000$, 8 \textit{threads}, blocos, \texttt{ikj}, $BS=64$) mediu 0,0593~s na varredura principal e 0,0732~s na varredura de blocos, diferença de cerca de 24\%. Por isso não afirmamos que um valor entre 64 e 256 seja melhor que outro nessa máquina. No Ryzen, o menor tempo foi com $BS=128$ (0,0725~s), cerca de 23\% abaixo do de $BS=64$ (0,0942~s), e $BS=256$ ficou próximo (0,0758~s); nesse caso a mesma configuração com $BS=64$ mediu 0,0925~s na varredura principal e 0,0942~s na de blocos, diferença de cerca de 2\%. No \textit{Codespace}, o tempo diminuiu a cada aumento a partir de $BS=32$ e foi mínimo no maior valor testado, $BS=256$ (0,4766~s, cerca de 24\% abaixo do de $BS=64$), de modo que o melhor valor pode estar acima do intervalo testado. O valor $BS=64$ foi usado na comparação entre estratégias nas três máquinas; ele está na faixa de melhor desempenho no Apple M3, mas não no Ryzen nem no \textit{Codespace}, e por isso a desvantagem dos blocos na ordem \texttt{ikj} pode estar superestimada nessas duas máquinas. Mesmo com o melhor $BS$ do Ryzen para $N=1000$ (0,0725~s), os blocos não superaram as linhas cíclicas (0,0622~s) nem as contíguas (0,0703~s) com 12 \textit{threads}.
 
-  \item \textbf{Efeito da JVM:} em uma primeira versão, a multiplicação sequencial executava os três laços dentro de um único método, e o tempo para $N=2000$ na ordem \texttt{ikj} foi de 1,93~s, maior que o da versão paralela com 1 \textit{thread} (1,34~s), o que não faz sentido para um mesmo algoritmo. Ao reestruturar a versão sequencial para calcular linha a linha, com o mesmo código da versão paralela, o tempo caiu para cerca de 1,2~s (cerca de 39\% menos). Como o cálculo é o mesmo, atribuímos a diferença à forma como o compilador \textit{just-in-time} da JVM otimizou cada estrutura, e por isso o aquecimento e a estrutura do código precisam ser iguais nas duas versões para que o \textit{speedup} seja confiável. Em uma segunda rodada, com uma única execução de aquecimento e 5 repetições, o tempo médio do sequencial com $N=200$ (\texttt{ikj}) ficou 12\% acima do mínimo medido (1,328~ms contra 1,190~ms), e o da versão paralela com 8 \textit{threads} ficou três vezes acima (1,407~ms contra 0,462~ms), o que indica que o código ainda não estava otimizado durante parte das medições. Com o aquecimento por tempo (pelo menos 1~s) e até 30 repetições, essas diferenças caíram para menos de 1\% no sequencial (1,119~ms contra 1,112~ms) e 13\% no paralelo com 8 \textit{threads} (0,470~ms contra 0,417~ms), e o \textit{speedup} com 8 \textit{threads} para $N=200$ passou de 1,16 para 2,38. Para $N=2000$, o \textit{speedup} da melhor configuração com 8 \textit{threads} passou de 2,50 para 2,77. Todas as tabelas e figuras desta questão usam a metodologia final.
+  \item \textbf{Impacto das diferentes CPUs:} para $N=2000$, a melhor versão sequencial levou 1,1689~s no Apple M3, 3,4040~s no Ryzen 5 5600 e 4,7428~s no \textit{Codespace}, enquanto o menor tempo paralelo foi de 0,4216~s, 0,4701~s e 3,5846~s, respectivamente. O Ryzen, que tem 6 núcleos físicos e 12 processadores lógicos, chegou a um \textit{speedup} maior (7,08 com 12 \textit{threads}, eficiência de 0,59) que o Apple M3 (2,77 com 8, eficiência de 0,35), mas parte dessa diferença vem de a versão sequencial do Ryzen ser quase três vezes mais lenta que a do M3, e não de o paralelo ser mais rápido: os tempos paralelos das duas máquinas ficaram próximos (0,48~s e 0,42~s). O \textit{speedup} do Ryzen com 12 \textit{threads} também ultrapassa o número de núcleos físicos (6), o que é compatível com ganho de execução simultânea de duas \textit{threads} por núcleo, mas os experimentos não medem isso diretamente. No \textit{Codespace}, de apenas 2 vCPUs, o \textit{speedup} ficou em 1,32, e os resultados têm mais ruído: no tamanho $N=200$, o tempo médio do sequencial \texttt{ikj} foi de 5,28~ms contra 3,83~ms de mínimo, e por isso os \textit{speedups} desse tamanho, como o de 1,62 com 2 \textit{threads}, devem ser lidos com cautela. As máquinas também usaram JDKs diferentes (OpenJDK 26.0.1, 21.0.13.1 e 25.0.5, respectivamente), o que pode afetar a otimização do código; a comparação entre elas deve ser lida como qualitativa. Para a Questão 1, a comparação entre CPUs está na Seção~\ref{sec:q1}.
 
-  \item \textbf{Impacto das diferentes CPUs:} \todo{comparar com as máquinas dos colegas se houver resultados da Questão 2 deles: número de núcleos, frequência e \textit{cache}. Para a Questão 1, a comparação entre CPUs está na Seção~\ref{sec:q1}.}
-
-  \item \textbf{Efeito do tamanho do problema:} com 8 \textit{threads}, o \textit{speedup} foi de 2,38 ($N=200$) para 3,31 ($N=400$), o maior valor obtido, e ficou entre 3,18 e 3,27 para $N$ de 600 a 1000. Depois diminuiu para 2,85 ($N=1500$) e 2,77 ($N=2000$) (Tabela~\ref{tab:q2-speedup-n}). Uma explicação compatível com esse comportamento é que, a partir de certo tamanho, as matrizes deixam de caber na \textit{cache} e as \textit{threads} passam a disputar a largura de banda da memória; os experimentos, porém, não medem isso diretamente. Com 1 \textit{thread}, o \textit{speedup} ficou próximo de 1 ou abaixo em todos os tamanhos, ou seja, não há ganho sem paralelismo real. Em $N=200$ a execução dura cerca de 0,5~ms com 4 ou 8 \textit{threads}, e o \textit{speedup} praticamente não cresce de 4 para 8 (2,45 contra 2,38) e cai com 16 (1,94), pois nesse tamanho o custo de criação e de espera das \textit{threads} pesa mais.
+  \item \textbf{Efeito do tamanho do problema:} no Apple M3, com 8 \textit{threads}, o \textit{speedup} foi de 2,38 ($N=200$) para 3,31 ($N=400$), o maior valor obtido, e ficou entre 3,18 e 3,27 para $N$ de 600 a 1000. Depois diminuiu para 2,85 ($N=1500$) e 2,77 ($N=2000$) (Tabela~\ref{tab:q2-speedup-n}). Uma explicação compatível com esse comportamento é que, a partir de certo tamanho, as matrizes deixam de caber na \textit{cache} e as \textit{threads} passam a disputar a largura de banda da memória; os experimentos, porém, não medem isso diretamente. No Ryzen, o comportamento foi diferente: com 12 \textit{threads}, o \textit{speedup} cresceu com $N$, de 2,97 ($N=200$) para 4,87, 5,05, 5,27, 5,83, 6,59 e 7,08 ($N=2000$) (Tabela~\ref{tab:q2-speedup-n-ryzen}); não investigamos por que o Ryzen não mostra a queda observada no M3. No \textit{Codespace}, o \textit{speedup} ficou entre 1,2 e 1,3 para $N \geq 600$ (Tabela~\ref{tab:q2-speedup-n-codespace}). Com 1 \textit{thread}, o \textit{speedup} ficou entre 0,85 e 1,48 nas três máquinas, ou seja, sem ganho relevante quando não há paralelismo real. No Apple M3 com $N=200$, a execução dura cerca de 0,5~ms com 4 ou 8 \textit{threads}, e o \textit{speedup} praticamente não cresce de 4 para 8 (2,45 contra 2,38) e cai com 16 (1,94); no Ryzen, com o mesmo tamanho, ele cai de 2,97 (12) para 2,09 (24). Nesse tamanho o custo de criação e de espera das \textit{threads} pesa mais.
 \end{itemize}
 
 %==========================================================
+
 \section{Questão 3: Jogo no Estilo \textit{Asteroids}}
 \label{sec:q3}
 % Responsáveis: Leticia e Jonathas
@@ -490,14 +591,14 @@ As capturas dos registros complementam a comparação das duas implementações.
 
 \subsection{Versão sequencial equivalente e avaliação de desempenho}
 
-A versão sequencial executa as mesmas regras em um único fluxo. A avaliação teve duas partes, feitas em dois computadores: um notebook com Intel Core i3-1215U (6 núcleos e 8 processadores lógicos, híbrido), do Jonathas, e um \textit{desktop} com AMD Ryzen 5 5600 (6 núcleos e 12 \textit{threads} lógicas), da Leticia. Os tempos absolutos de uma máquina não são comparáveis aos da outra.
+A versão sequencial executa as mesmas regras em um único fluxo. A avaliação teve duas partes. O desempenho (\textit{speedup}) foi medido em dois computadores: um notebook com Intel Core i3-1215U (6 núcleos e 8 processadores lógicos, híbrido), do Jonathas, e um \textit{desktop} com AMD Ryzen 5 5600 (6 núcleos e 12 \textit{threads} lógicas), da Leticia. A responsividade foi medida apenas no \textit{desktop} da Leticia. Os tempos absolutos de uma máquina não são comparáveis aos da outra.
 
-O desempenho foi avaliado por um programa de \textit{benchmark} sem interface gráfica, que compara os tempos sequencial ($T_s$) e paralelo ($T_p$) para 1000, 2000, 4000 e 8000 corpos sintéticos. No computador com Intel Core i3-1215U, do Jonathas, o benchmark atualizado mede 30 quadros por execução, realiza 5 repetições por configuração e reporta a mediana dos tempos. Foram testadas 1, 2, 4 e 8 \textit{threads}, com 8 processadores lógicos disponíveis. No AMD Ryzen 5 5600, da Leticia, foram testadas 1, 2, 4, 6, 8 e 12 \textit{threads}, com metodologia anterior de aquecimento por tamanho e mediana de 3 execuções completas. As Tabelas~\ref{tab:q3-speedup-ryzen} e~\ref{tab:q3-speedup-1215u} apresentam os resultados. O \textit{speedup} é calculado por $S_p = T_s/T_p$.
+O desempenho foi avaliado por um programa de \textit{benchmark} sem interface gráfica, que compara os tempos sequencial ($T_s$) e paralelo ($T_p$) para 1000, 2000, 4000 e 8000 corpos sintéticos (além dos 8 asteroides da primeira onda, criados pelo próprio \texttt{Mundo}). O \textit{benchmark} mede 30 quadros por execução, com aquecimento por tamanho, 5 repetições por configuração e mediana dos tempos (Seção~\ref{sec:metodo}). No i3-1215U foram testadas 1, 2, 4 e 8 \textit{threads}, com 8 processadores lógicos disponíveis; no Ryzen 5 5600, 1, 2, 4, 6, 8 e 12 \textit{threads}. As Tabelas~\ref{tab:q3-speedup-ryzen} a~\ref{tab:q3-speedup-1215u} apresentam os resultados. O \textit{speedup} é calculado por $S_p = T_s/T_p$.
 
 \begin{table}[H]
 \centering
 \small
-\caption{Questão 3: \textit{speedup} no AMD Ryzen 5 5600 (mediana de 3 execuções completas) e tempo sequencial $T_s$.}
+\caption{Questão 3: \textit{speedup} no AMD Ryzen 5 5600 (mediana de 5 repetições) e tempo sequencial $T_s$.}
 \label{tab:q3-speedup-ryzen}
 \begin{tabular}{rrrrrrrr}
 \toprule
@@ -520,7 +621,7 @@ O desempenho foi avaliado por um programa de \textit{benchmark} sem interface gr
 \toprule
 \textbf{Corpos} & \textbf{$T=1$} & \textbf{$T=2$} & \textbf{$T=4$} & \textbf{$T=6$} & \textbf{$T=8$} & \textbf{$T=12$} \\
 \midrule
-1000 & 0,74 & 0,67 & 0,63 & 0,41 & 0,34 & 0,22 \\
+1000 & 0,74 & 0,67 & 0,63 & 0,40 & 0,34 & 0,22 \\
 2000 & 0,72 & 0,69 & 0,71 & 0,45 & 0,40 & 0,30 \\
 4000 & 0,81 & 0,78 & 0,70 & 0,48 & 0,44 & 0,34 \\
 8000 & 0,78 & 0,80 & 0,73 & 0,56 & 0,48 & 0,38 \\
@@ -531,7 +632,7 @@ O desempenho foi avaliado por um programa de \textit{benchmark} sem interface gr
 \begin{table}[H]
 \centering
 \small
-\caption{Questão 3: \textit{speedup} no Intel Core i3-1215U, com benchmark atualizado (mediana de 5 repetições), e tempo sequencial $T_s$.}
+\caption{Questão 3: \textit{speedup} no Intel Core i3-1215U (mediana de 5 repetições), e tempo sequencial $T_s$.}
 \label{tab:q3-speedup-1215u}
 \begin{tabular}{rrrrrr}
 \toprule
@@ -545,51 +646,48 @@ O desempenho foi avaliado por um programa de \textit{benchmark} sem interface gr
 \end{tabular}
 \end{table}
 
-O melhor \textit{speedup} foi de 4,61 no Ryzen 5 5600 (8000 corpos, 12 \textit{threads}) e de 2,83 no i3-1215U (4000 corpos, 8 \textit{threads}). No Ryzen, o \textit{speedup} com 1 \textit{thread} ficou entre 0,72 e 0,81, abaixo de 1, como esperado para uma única \textit{thread} que ainda paga o custo de sua criação e da barreira. A eficiência com 2 \textit{threads} ficou entre 0,67 e 0,80 e caiu com o aumento das \textit{threads}; com 8000 corpos, o \textit{speedup} subiu de 3,33 (6 \textit{threads}) para 4,61 (12), um ganho de cerca de 38\% ao dobrar as \textit{threads} além dos 6 núcleos físicos, compatível com o uso das \textit{threads} lógicas do processador, o que não foi verificado diretamente. Os pontos com 1 \textit{thread} e com 4000 corpos no Ryzen têm ruído, pois a variação entre as 3 execuções completas chegou a cerca de 11\%.
+O melhor \textit{speedup} foi de 4,61 no Ryzen 5 5600 (8000 corpos, 12 \textit{threads}) e de 2,83 no i3-1215U (4000 corpos, 8 \textit{threads}). No Ryzen, o \textit{speedup} com 1 \textit{thread} ficou entre 0,72 e 0,81, abaixo de 1. Não identificamos a causa: em testes isolados com 4000 corpos, o paralelo com 1 \textit{thread} ficou igual ao sequencial (razão de 0,92 a 1,12), o que descarta a criação da \textit{thread}, a barreira e o aquecimento como explicação. A eficiência com 2 \textit{threads} ficou entre 0,67 e 0,80 e caiu com o aumento das \textit{threads}; com 8000 corpos, o \textit{speedup} subiu de 3,33 (6 \textit{threads}) para 4,61 (12), um ganho de cerca de 38\% ao dobrar as \textit{threads} além dos 6 núcleos físicos, compatível com o uso das \textit{threads} lógicas do processador, o que não foi verificado diretamente.
 
-No i3-1215U, o benchmark atualizado apresentou \textit{speedup} máximo de 2,83 com 4000 corpos e 8 \textit{threads}. Para 1000 corpos, o ganho aumentou de 1,29 com 2 \textit{threads} para 2,07 com 8. Para 2000 corpos, o melhor resultado foi de 2,46 com 4 \textit{threads}, ligeiramente superior ao valor de 2,44 com 8. Para 4000 corpos, o ganho cresceu com o número de \textit{threads}, chegando a 2,83 com 8. Entretanto, para 8000 corpos, todas as configurações paralelas ficaram abaixo do desempenho sequencial, com \textit{speedup} entre 0,51 e 0,83. Nesse caso, o tempo sequencial foi de 4384,4~ms, enquanto a configuração com 8 \textit{threads} levou 5291,0~ms. Esse comportamento indica que o aumento do volume de trabalho não garantiu melhor desempenho paralelo nessa máquina. O custo de sincronização, a contenção de recursos ou outros gargalos podem contribuir para o resultado, mas os experimentos não permitem identificar a causa isoladamente.
+No i3-1215U, o \textit{speedup} máximo foi de 2,83 com 4000 corpos e 8 \textit{threads}. Para 1000 corpos, o ganho aumentou de 1,29 com 2 \textit{threads} para 2,07 com 8. Para 2000 corpos, o melhor resultado foi de 2,46 com 4 \textit{threads}, ligeiramente superior ao valor de 2,44 com 8. Para 4000 corpos, o ganho cresceu com o número de \textit{threads}, chegando a 2,83 com 8. Entretanto, para 8000 corpos, todas as configurações paralelas ficaram abaixo do desempenho sequencial, com \textit{speedup} entre 0,51 e 0,83. Nesse caso, o tempo sequencial foi de 4384,4~ms, enquanto a configuração com 8 \textit{threads} levou 5291,0~ms. Até a versão paralela com 1 \textit{thread} foi quase duas vezes mais lenta que a sequencial nesse tamanho (8540,5~ms contra 4384,4~ms), de modo que a sincronização entre \textit{threads} não explica sozinha o resultado. A causa não foi identificada, e os experimentos não permitem isolá-la.
 
-As medições do i3-1215U foram refeitas com o benchmark atualizado, que utiliza 30 quadros por execução e mediana de 5 repetições, substituindo os resultados anteriores, obtidos sem aquecimento por tamanho e com média de 3 repetições. Os tempos sequenciais apresentaram variação entre as repetições, com valores reportados de 0,19 a 0,46 na coluna de variação do benchmark. Assim, os resultados atualizados devem ser considerados a referência para a comparação dessa máquina, embora ainda exista variabilidade nas medições.
+No i3-1215U, a variação relativa entre as 5 repetições do tempo sequencial (diferença entre o maior e o menor tempo, dividida pela mediana) ficou entre 0,19 e 0,46, conforme a saída do \textit{benchmark} (arquivo \texttt{benchmark\_saida.txt}). Assim, os valores de \textit{speedup} têm ruído, e as diferenças pequenas entre configurações não devem ser interpretadas.
 
-\paragraph{Responsividade.} Com o robô jogando e o salvamento simulado em 1500~ms, a Tabela~\ref{tab:q3-resp} compara as duas versões. Cada salvamento congelou a versão sequencial por cerca de 1,5~s e cada envio de placar por cerca de 1,0~s, enquanto na paralela o \textit{log} mostra que o jogo continua rodando nos mesmos eventos. As medições do i3-1215U vêm de execuções curtas (47~s no sequencial e 37~s no paralelo), descartando os primeiros 10~s de cada uma, que incluem a abertura da janela.
+\paragraph{Responsividade.} Com o robô jogando e o salvamento simulado em 1500~ms, a Tabela~\ref{tab:q3-resp} compara as duas versões. Cada salvamento congelou a versão sequencial por cerca de 1,5~s e cada envio de placar por cerca de 1,0~s, enquanto na paralela o \textit{log} mostra que o jogo continua rodando nos mesmos eventos. A medição foi feita no Ryzen 5 5600, em uma execução de cerca de 115~s da versão sequencial e em um trecho de 54~s da paralela, descartando os primeiros 10~s, que incluem a abertura da janela.
 
 \begin{table}[H]
 \centering
 \small
-\caption{Questão 3: responsividade no jogo (robô, \texttt{salvar\_ms}=1500). Seq. = sequencial; Par. = paralelo com 2 \textit{threads}.}
+\caption{Questão 3: responsividade no jogo, no Ryzen 5 5600 (robô, \texttt{salvar\_ms}=1500). Seq. = sequencial; Par. = paralelo com 2 \textit{threads}.}
 \label{tab:q3-resp}
-\begin{tabular}{lrrrr}
+\begin{tabular}{lrr}
 \toprule
- & \multicolumn{2}{c}{\textbf{i3-1215U}} & \multicolumn{2}{c}{\textbf{Ryzen 5 5600}} \\
-\textbf{Métrica} & \textbf{Seq.} & \textbf{Par.} & \textbf{Seq.} & \textbf{Par.} \\
+\textbf{Métrica} & \textbf{Seq.} & \textbf{Par.} \\
 \midrule
-Maior travada da tela (ms) & 1568 & 68 & 1566 & 21 \\
-Maior atraso do teclado (ms) & 1445 & 13 & 1509 & 3 \\
-FPS mínimo & 7 & 58 & 1 & 61 \\
-FPS (mediana) & 34 & 60 & $\approx$40 & 62 \\
+Maior travada da tela (ms) & 1566 & 21 \\
+Maior atraso do teclado (ms) & 1509 & 3 \\
+FPS mínimo & 1 & 61 \\
+FPS (mediana) & $\approx$40 & 62 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-O FPS mediano menor da versão sequencial (34 e cerca de 40) vem do \texttt{Timer} do Swing no Windows; por isso a comparação é válida para a travada e o atraso do teclado, e não para o FPS. O FPS mínimo de 1 do Ryzen sequencial corresponde ao envio do placar final.
+O FPS mediano menor da versão sequencial (cerca de 40) é atribuído ao \texttt{Timer} do Swing no Windows; por isso a comparação é válida para a travada e o atraso do teclado, e não para o FPS. O FPS mínimo de 1 do Ryzen sequencial corresponde ao envio do placar final.
 
-\paragraph{Limitações.} O jogo tem poucos asteroides (cerca de 10 a 100), então dividir o trabalho entre os \textit{workers} não acelera o jogo: com poucos corpos, a sincronização por barreira custa mais que o ganho, e por isso o tempo de lógica por quadro é maior na versão paralela (da ordem de 0,15~ms contra 0,08~ms por quadro no i3-1215U, valores típicos dos \textit{logs}). O ganho de desempenho foi medido no \textit{benchmark}, com corpos sintéticos, que mede apenas mover e interagir os corpos, sem desenho nem os demais serviços do jogo. O salvamento e o envio do placar são simulados com \texttt{sleep}, como o enunciado permite, e não gravam arquivo nem usam rede. Os notebooks aquecem, e os números têm ruído.
+\paragraph{Limitações.} O jogo tem poucos asteroides (de 8 a, no máximo, 44: onze grandes, cada um divisível em até quatro pequenos), então dividir o trabalho entre os \textit{workers} não acelera o jogo: com poucos corpos, a sincronização por barreira custa mais que o ganho, e por isso o tempo de lógica por quadro exibido na tela é maior na versão paralela. O ganho de desempenho foi medido no \textit{benchmark}, com corpos sintéticos, que mede apenas mover e interagir os corpos, sem desenho nem os demais serviços do jogo. O salvamento e o envio do placar são simulados com \texttt{sleep}, como o enunciado permite, e não gravam arquivo nem usam rede. Os números têm ruído de medição.
 
 %==========================================================
 \section{Conclusão}
 \label{sec:conclusao}
 
-Na Questão 1, a versão paralela do produto escalar só trouxe ganho expressivo a partir de $10^6$ elementos. Para vetores menores, o custo de criar, iniciar e esperar as \textit{threads} é maior que o ganho obtido com a divisão do cálculo. Pelo tempo mínimo, os maiores \textit{speedups} foram de 1,89 no \textit{Codespace} com 2 \textit{threads} ($N=10^7$, eficiência de 0,95), 1,86 na máquina da Leticia com 4 \textit{threads} ($N=10^6$) e 1,29 no notebook da Ruthelene com 4 \textit{threads} ($N=10^7$). Com $N=10^7$, a máquina da Leticia, que tinha a versão sequencial mais rápida, não teve ganho (\textit{speedup} de no máximo 0,98); atribuímos isso, como hipótese, ao limite de largura de banda da memória, que o experimento não mediu. Usar mais \textit{threads} que processadores lógicos não trouxe vantagem.
+Na Questão 1, a versão paralela do produto escalar só trouxe ganho a partir de $10^6$ elementos. Para vetores menores, o custo de criar, iniciar e esperar as \textit{threads} é maior que o ganho obtido com a divisão do cálculo. Pelo tempo mínimo, os maiores \textit{speedups} foram de 1,89 no \textit{Codespace} da Ruthelene com 2 \textit{threads} ($N=10^7$, eficiência de 0,95), 1,86 na máquina da Leticia com 4 \textit{threads} ($N=10^6$) e 1,29 no notebook da Ruthelene com 4 \textit{threads} ($N=10^7$). Com $N=10^7$, a máquina da Leticia, que tinha a versão sequencial mais rápida, não teve ganho (\textit{speedup} de no máximo 0,98); atribuímos isso, como hipótese, ao limite de largura de banda da memória, que o experimento não mediu. Usar mais \textit{threads} que processadores lógicos não trouxe vantagem.
 
-Na Questão 2, no Apple M3, a melhor configuração da multiplicação de matrizes foi a divisão por linhas contíguas com a ordem de laços \texttt{ikj} e 8 \textit{threads}: \textit{speedup} de 2,77 para $N=2000$ e de até 3,31 para $N=400$, com eficiência de 0,35 e 0,41, respectivamente. A ordem dos laços teve mais efeito que a divisão do trabalho: com 8 \textit{threads}, a \texttt{ikj} foi de 2,3 a 3,9 vezes mais rápida que a \texttt{ijk}, por usar melhor a \textit{cache}, enquanto as linhas contíguas e cíclicas diferiram em até 7\%. Usar mais \textit{threads} que núcleos (16) não trouxe ganho em nenhum tamanho testado, e o \textit{speedup} ficou bem abaixo do ideal, o que atribuímos, como hipótese, à arquitetura híbrida do processador e à largura de banda da memória. Uma lição importante foi a medição em Java: o aquecimento do compilador \textit{just-in-time} e a estrutura do código da versão sequencial alteraram os tempos, e uma versão sequencial pior otimizada que a paralela inflou o \textit{speedup}; por isso o aquecimento passou a ser por tempo e as duas versões passaram a usar a mesma rotina.
+Na Questão 2, a melhor configuração nas três máquinas usou divisão por linhas (contíguas ou cíclicas) com a ordem de laços \texttt{ikj}. No Apple M3, o \textit{speedup} foi de 2,77 para $N=2000$ com 8 \textit{threads} (eficiência de 0,35) e de até 3,31 para $N=400$ (eficiência de 0,41). No Ryzen 5 5600, foi de 7,08 com 12 \textit{threads} para $N=2000$ (eficiência de 0,59), e de 7,24 com 24; no \textit{Codespace} da Leticia, de apenas 1,32 com 2 \textit{threads}. A ordem dos laços teve mais efeito que a divisão do trabalho: com $N=2000$ e número de \textit{threads} igual ao de processadores lógicos, a \texttt{ikj} foi de 2,3 a 3,9 vezes mais rápida que a \texttt{ijk} no Apple M3, de 3,3 a 4,8 no Ryzen e de 5,0 a 7,2 no \textit{Codespace}, o que atribuímos ao melhor uso da \textit{cache}, enquanto a diferença mediana entre linhas contíguas e cíclicas ficou abaixo de 4\% nas três máquinas. A divisão por blocos foi de 33\% a 43\% mais lenta que as linhas na ordem \texttt{ikj} e a melhor estratégia na ordem \texttt{ijk} na quase totalidade das configurações. No Apple M3, usar mais \textit{threads} que processadores lógicos (16) não trouxe ganho em nenhum tamanho testado; no Ryzen, o resultado com 24 \textit{threads} foi misto. O \textit{speedup} do M3 ficou bem abaixo do ideal, o que atribuímos, como hipótese, à arquitetura híbrida do processador e à largura de banda da memória. Entre as máquinas, o Ryzen obteve \textit{speedup} maior que o M3 em $N=2000$, mas parte da diferença vem de a versão sequencial do Ryzen ser quase três vezes mais lenta (3,40~s contra 1,17~s); os melhores tempos paralelos foram próximos (0,47~s e 0,42~s). As máquinas usaram JDKs diferentes, e por isso a comparação entre elas é qualitativa.
 
-Na Questão 3, o jogo mostrou o que as \textit{threads} oferecem além da velocidade: a responsividade. Com serviços lentos simulados (salvamento de 1500~ms e envio de placar), a versão sequencial parou por cerca de 1,5~s a cada salvamento e por cerca de 1,0~s a cada envio de placar, com travada máxima de 1566 e 1568~ms e atraso máximo do teclado de 1445 e 1509~ms nas duas máquinas. Na versão paralela, em que cada serviço e cada jogador têm \textit{thread} própria, a travada máxima ficou em 21 e 68~ms e o atraso do teclado em 3 e 13~ms, e o jogo continuou rodando durante os serviços lentos. Com poucos asteroides, dividir o trabalho entre os \textit{workers} não acelerou o jogo: o tempo de lógica por quadro foi maior na versão paralela, porque a sincronização por barreira custa mais que o ganho. O ganho de desempenho apareceu no \textit{benchmark}, com corpos sintéticos, em que o \textit{speedup} chegou a 4,61 no Ryzen 5 5600 (8000 corpos, 12 \textit{threads}) e a 2,83 no i3-1215U (4000 corpos, 8 \textit{threads}). No i3-1215U, entretanto, para 8000 corpos nenhuma configuração paralela superou a sequencial, mostrando que a paralelização depende não apenas do volume de trabalho, mas também dos custos de sincronização e dos recursos disponíveis na arquitetura.
+Na Questão 3, o jogo mostrou o que as \textit{threads} oferecem além da velocidade: a responsividade. Com serviços lentos simulados (salvamento de 1500~ms e envio de placar), a versão sequencial parou por cerca de 1,5~s a cada salvamento e por cerca de 1,0~s a cada envio de placar, com travada máxima de 1566~ms e atraso máximo do teclado de 1509~ms no Ryzen 5 5600. Na versão paralela, em que cada serviço e cada jogador têm \textit{thread} própria, a travada máxima ficou em 21~ms e o atraso do teclado em 3~ms, e o jogo continuou rodando durante os serviços lentos. Com poucos asteroides, dividir o trabalho entre os \textit{workers} não acelerou o jogo: o tempo de lógica por quadro foi maior na versão paralela, porque a sincronização por barreira custa mais que o ganho. O ganho de desempenho apareceu no \textit{benchmark}, com corpos sintéticos: o \textit{speedup} chegou a 4,61 no Ryzen 5 5600 (8000 corpos, 12 \textit{threads}, eficiência de 0,38), que continuou crescendo até 12 \textit{threads}, e a 2,83 no i3-1215U (4000 corpos, 8 \textit{threads}). No i3-1215U, para 8000 corpos, nenhuma configuração paralela superou a sequencial (\textit{speedup} entre 0,51 e 0,83, inclusive com 1 \textit{thread}), o que mostra que o ganho da paralelização não cresce necessariamente com o volume de trabalho; a causa desse resultado não foi identificada.
 
-A arquitetura do processador influenciou os resultados da Questão 3. No Ryzen 5 5600, com 6 núcleos físicos e 12 \textit{threads} lógicas, o \textit{speedup} continuou crescendo até 12 \textit{threads}, embora com eficiência decrescente (0,38 com 8000 corpos). No i3-1215U, o melhor resultado foi de 2,83 com 4000 corpos e 8 \textit{threads}. Entretanto, para 8000 corpos, nenhuma configuração paralela superou a sequencial, e o melhor \textit{speedup} foi de apenas 0,83. Esse comportamento mostra que o aumento do volume de trabalho não garante, por si só, melhor desempenho paralelo. A arquitetura híbrida, os custos de sincronização e a disputa por recursos podem contribuir para os resultados, mas os experimentos não permitem separar essas causas.
+Quanto à sincronização, o jogo exigiu cuidado com trechos do tipo ``verificar e depois alterar'' na lista de asteroides, protegidos por \texttt{ReentrantLock}, com uma barreira (\texttt{CyclicBarrier}) para separar as etapas de cada quadro, e com variáveis \texttt{volatile} e atômicas para os comandos do teclado. Entre as dificuldades, destacamos o \textit{Timer} do Swing no Windows, que, segundo atribuímos, limitou o FPS da versão sequencial e restringiu a comparação à travada e ao atraso do teclado.
 
-Quanto à sincronização, o jogo exigiu cuidado com trechos do tipo ``verificar e depois alterar'' na lista de asteroides, protegidos por \texttt{ReentrantLock}, com uma barreira (\texttt{CyclicBarrier}) para separar as etapas de cada quadro, e com variáveis \texttt{volatile} e atômicas para os comandos do teclado. Entre as dificuldades, destacamos o aquecimento da JVM, que distorceu as primeiras medições do \textit{benchmark} e levou à inclusão de um aquecimento por tamanho, e o \textit{Timer} do Swing no Windows, que limitou o FPS da versão sequencial e restringiu a comparação à travada e ao atraso do teclado.
-
-Nas três questões, o ganho de paralelizar dependeu de haver trabalho suficiente por \textit{thread} para compensar o custo de criar e sincronizar as \textit{threads}: no produto escalar, os ganhos expressivos só apareceram a partir de $10^6$ elementos; na multiplicação de matrizes, o \textit{speedup} com 8 \textit{threads} foi menor para $N=200$ que para $N=400$; e no jogo, com poucos asteroides, a versão paralela gastou mais tempo de lógica por quadro. \todo{Equipe: revisar este parágrafo e acrescentar a comparação entre as máquinas na Questão 2, se houver resultados dos colegas.}
+Nas três questões, o ganho de paralelizar dependeu de haver trabalho suficiente por \textit{thread} para compensar o custo de criar e sincronizar as \textit{threads}: no produto escalar, os ganhos só apareceram a partir de $10^6$ elementos; na multiplicação de matrizes, o \textit{speedup} com o número de \textit{threads} igual ao de processadores lógicos foi menor para $N=200$ que para $N=400$ no Apple M3 (2,38 contra 3,31) e no Ryzen (2,97 contra 4,87); e no jogo, com poucos asteroides, a versão paralela gastou mais tempo de lógica por quadro.
 
 %==========================================================
 \section{Registro de Fontes}
@@ -599,12 +697,9 @@ Conforme exigido no enunciado, registramos as fontes utilizadas no desenvolvimen
 
 \begin{itemize}
   \item \textbf{Inteligência artificial (Questão 2):} o assistente Claude (Anthropic) foi utilizado para auxiliar na estruturação e escrita do código da Questão 2 (\texttt{MatMulSeq.java}, \texttt{MatMulPar.java}, \texttt{Common.java}), dos \textit{scripts} de experimentos (\texttt{run\_bench.sh}, \texttt{analyze.py}), na correção da metodologia de aquecimento da JVM e na elaboração do esqueleto e da atualização dos resultados deste relatório. O código foi compilado, testado e revisado pela equipe.
-  \item \textbf{Inteligência artificial (Questão 3):} o assistente Claude (Anthropic) foi utilizado na primeira versão do código do jogo (versões sequencial e paralela, \textit{benchmark} e organização em classes), na proposta de dois jogadores com serviços lentos, na elaboração dos comandos de medição e na análise e redação dos resultados do \textit{benchmark} e da responsividade. O código foi estendido pela equipe (robô, monitor de \textit{threads}, métricas), compilado, testado e revisado, e os resultados foram medidos nas máquinas descritas na Seção~\ref{sec:q3}. \todo{Leticia: conferir se este texto descreve corretamente o uso de IA na sua parte.}
-  \item \textbf{Inteligência artificial (Questão 1 e atualização do relatório):} o assistente Claude (Anthropic) foi utilizado na redação das seções da Questão 1 e na atualização deste relatório a partir das tabelas de resultados. \todo{Ruthelene: acrescentar o uso de IA no código e nos experimentos da Questão 1, se houver.}
+  \item \textbf{Inteligência artificial (Questão 3):} o assistente Claude (Anthropic) foi utilizado na primeira versão do código do jogo (versões sequencial e paralela, \textit{benchmark} e organização em classes), na proposta de dois jogadores com serviços lentos, na elaboração dos comandos de medição e na análise e redação dos resultados do \textit{benchmark} e da responsividade. O código foi estendido pela equipe (robô, monitor de \textit{threads}, métricas), compilado, testado e revisado, e os resultados foram medidos nas máquinas descritas na Seção~\ref{sec:q3}.
+  \item \textbf{Inteligência artificial (Questão 1 e atualização do relatório):} o assistente Claude (Anthropic) foi utilizado na redação das seções da Questão 1 e na atualização deste relatório a partir das tabelas de resultados.
   \item \textbf{Livros e materiais de referência:} \cite{tanenbaum2014,silberschatz2018,pacheco2011,goetz2006,oracle-concurrency}.
-  \item \textbf{Slides e material da disciplina:} \todo{listar, se utilizados}.
-  \item \textbf{URLs:} \todo{listar, se utilizadas}.
-  \item \todo{Ruthelene: acrescentar aqui o uso de sites ou livros na Questão 1, se houver.}
 \end{itemize}
 
 \bibliographystyle{sbc}

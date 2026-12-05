@@ -57,11 +57,20 @@ java -cp q3_asteroids/out asteroids.MainSequencial [jogadores] [salvar_ms]
 ```
 Exemplo: `java -cp q3_asteroids/out asteroids.MainSequencial bot 1500`
 
-### Benchmark (speedup, sem interface)
+## Benchmark (speedup, sem interface)
+
 ```bash
 java -cp q3_asteroids/out asteroids.Benchmark
 ```
-Testa 1000, 2000, 4000 e 8000 corpos com 1, 2, 4 e 8 threads e salva `benchmark_q3.csv` na pasta atual. Leva alguns minutos; use o computador na tomada e sem outros programas abertos.
+
+Mede 30 quadros de mover e interagir os asteroides, no sequencial (Ts) e no paralelo (Tp), para 1000, 2000, 4000 e 8000 corpos sintéticos (além dos 8 asteroides da primeira onda, criados pelo `Mundo`). As quantidades de threads testadas são 1, 2, 4, 8, metade das CPUs e todas as CPUs (sem repetir): 1, 2, 4 e 8 em uma máquina de 8 CPUs; 1, 2, 4, 6, 8 e 12 em uma de 12 CPUs. O tempo paralelo inclui criar e juntar as threads.
+
+Cuidados para a medição ser estável:
+- **Aquecimento da JVM por tamanho**, antes de medir: pelo menos 1 s do sequencial e 0,5 s do paralelo para cada quantidade de threads testada.
+- **Coleta de lixo forçada** (`System.gc()`) antes de cada repetição.
+- Cada tempo é a **mediana de 5 repetições**.
+
+Saída: `benchmark_q3.csv` na pasta atual, com as colunas `cpus,asteroides,threads,Ts_ms,Tp_ms,speedup`. No terminal também aparece a coluna `variacao` (diferença entre a maior e a menor repetição, dividida pela mediana), que não vai para o CSV. Leva alguns minutos; use o computador na tomada e sem outros programas abertos.
 
 ## Comandos do jogo
 
@@ -73,14 +82,14 @@ Testa 1000, 2000, 4000 e 8000 corpos com 1, 2, 4 e 8 threads e salva `benchmark_
 | P | Pausa |
 | R | Reiniciar |
 
-Regras: 3 vidas por jogador, até 4 tiros por jogador na tela, vida extra a cada 10000 pontos, invulnerabilidade ao reaparecer. Cada onda tem 8 asteroides grandes (+2 por onda, máximo 11); os asteroides ficam mais rápidos a cada onda. Pontos: grande 20, médio 50, pequeno 100. O jogo termina quando os dois jogadores ficam sem vidas.
+Regras: 3 vidas por jogador, até 4 tiros por jogador na tela, vida extra a cada 10000 pontos, invulnerabilidade ao reaparecer. Cada onda tem 8 asteroides grandes (+2 por onda, máximo 11); os asteroides ficam mais rápidos a cada onda. Cada asteroide grande se divide em dois médios e cada médio em dois pequenos, então há de 8 a, no máximo, 44 asteroides ao mesmo tempo. Pontos: grande 20, médio 50, pequeno 100. O jogo termina quando os dois jogadores ficam sem vidas.
 
 ## Threads da versão paralela
 
 | Thread | Função |
 |---|---|
 | `Worker-i` | Move e processa uma fatia dos asteroides (cada um com cor própria) |
-| `Logica` | Coordena o frame com `CyclicBarrier` e cuida do mundo (ondas, partículas) |
+| `Logica` | Coordena o quadro com `CyclicBarrier` e cuida do mundo (ondas, partículas) |
 | `Jogador-1`, `Jogador-2` | Nave, tiros e colisões de cada jogador |
 | `Bot-2` | Piloto automático do jogador 2 (opcional) |
 | `Renderizacao` | Pede o redesenho da tela |
@@ -92,7 +101,7 @@ A tela mostra uma tabela com o estado e o trabalho de cada thread. O log (painel
 ## Sincronização
 
 - `ReentrantLock` em `Mundo` protege os trechos "verificar e depois alterar" da lista de asteroides: colisão com divisão em filhos, criação de onda e reinício. Sem ele, dois tiros no mesmo asteroide poderiam pontuar duas vezes, e a Lógica poderia achar que a onda acabou entre o `remove` e o `add` dos filhos.
-- `CyclicBarrier(T+1)` separa as etapas do frame (3 esperas): mover, interagir e fechar o frame.
+- `CyclicBarrier(T+1)` separa as etapas do quadro (3 esperas): mover, interagir e fechar o quadro.
 - Comandos do teclado só marcam pedidos (`AtomicBoolean`, `volatile`); quem executa é a thread dona do dado.
 
 ## Métricas exibidas
@@ -101,72 +110,57 @@ No rodapé da janela e no terminal (uma linha `MEDIDA` por segundo): FPS, `Lógi
 
 ## Resultados
 
-Os benchmarks foram medidos em duas máquinas, descritas nas seções abaixo. Os CSVs originais estão em `resultados/q3/` (`benchmark_q3_jonathas.csv` e `benchmark_q3_leticia_1.csv` a `_3.csv`). Sp = Ts / Tp e E = Sp / nº de threads. Os números de uma máquina não devem ser misturados com os da outra.
+Os CSVs do `Benchmark` estão em `resultados/q3/`: `benchmark_q3_leticia.csv` (Ryzen 5 5600) e `benchmark_q3_jonathas.csv` (i3-1215U). Sp = Ts / Tp e E = Sp / nº de threads. Os números de uma máquina não devem ser misturados com os da outra.
 
-## Resultados na máquina do Jonathas (i3-1215U)
+Em ambas as máquinas: `Benchmark` com 30 quadros por execução, aquecimento por tamanho e mediana de 5 repetições (descritos acima), JDK Temurin 21.0.13.1, Windows 11.
 
-Máquina: Intel Core i3-1215U (6 núcleos, 8 processadores lógicos), 30 frames por execução, média de 3 repetições. Sp = Ts / Tp e E = Sp / nº de threads.
+### Ryzen 5 5600 (Leticia)
 
-### Speedup (`Benchmark`)
+AMD Ryzen 5 5600 (6 núcleos físicos, 12 threads lógicas, 3,5 GHz base), Windows 11 Pro, computador de mesa na tomada com plano de energia "Alto desempenho".
 
-| Corpos | Ts (ms) | Sp (T=1) | Sp (T=2) | Sp (T=4) | Sp (T=8) |
-|---|---|---|---|---|---|
-| 1000 | 43,6 | 1,21 | 1,64 | 1,66 | 1,95 |
-| 2000 | 193,1 | 1,32 | 2,00 | 2,02 | 2,19 |
-| 4000 | 490,0 | 1,00 | 1,68 | 2,21 | **2,48** |
-| 8000 | 2034,0 | 1,03 | 1,69 | 1,62 | 1,67 |
+| Corpos | Ts (ms) | Sp (T=1) | Sp (T=2) | Sp (T=4) | Sp (T=6) | Sp (T=8) | Sp (T=12) |
+|---|---|---|---|---|---|---|---|
+| 1000 | 33,5 | 0,74 | 1,34 | 2,53 | 2,43 | 2,68 | 2,69 |
+| 2000 | 148,8 | 0,72 | 1,37 | 2,85 | 2,69 | 3,22 | 3,55 |
+| 4000 | 760,3 | 0,81 | 1,56 | 2,79 | 2,87 | 3,48 | 4,08 |
+| 8000 | 3179,9 | 0,78 | 1,59 | 2,91 | 3,33 | 3,82 | **4,61** |
 
-| Corpos | E (T=1) | E (T=2) | E (T=4) | E (T=8) |
-|---|---|---|---|---|
-| 1000 | 1,21 | 0,82 | 0,42 | 0,24 |
-| 2000 | 1,32 | 1,00 | 0,51 | 0,27 |
-| 4000 | 1,00 | 0,84 | 0,55 | 0,31 |
-| 8000 | 1,03 | 0,85 | 0,41 | 0,21 |
+| Corpos | E (T=1) | E (T=2) | E (T=4) | E (T=6) | E (T=8) | E (T=12) |
+|---|---|---|---|---|---|---|
+| 1000 | 0,74 | 0,67 | 0,63 | 0,40 | 0,34 | 0,22 |
+| 2000 | 0,72 | 0,69 | 0,71 | 0,45 | 0,40 | 0,30 |
+| 4000 | 0,81 | 0,78 | 0,70 | 0,48 | 0,44 | 0,34 |
+| 8000 | 0,78 | 0,80 | 0,73 | 0,55 | 0,48 | 0,38 |
 
-O melhor speedup foi 2,48 (4000 corpos, 8 threads). Com 2 threads o aproveitamento é bom (E entre 0,82 e 1,00). A partir de 4 threads a eficiência cai, e com 8000 corpos os valores para 2, 4 e 8 threads praticamente se igualam (1,69, 1,62 e 1,67). Uma hipótese é que o i3-1215U é híbrido (2 núcleos de desempenho e 4 de eficiência), de modo que as threads além das duas primeiras caem em núcleos mais lentos; outras causas possíveis são o acesso à memória e o limite térmico do notebook.
+O melhor speedup foi 4,61 (8000 corpos, 12 threads). O speedup é o maior com 12 threads em todos os tamanhos e a eficiência diminui com o número de threads (há uma pequena queda de 4 para 6 threads com 1000 e 2000 corpos); com 8000 corpos, de 6 para 12 threads o speedup sobe de 3,33 para 4,61 (cerca de 38%), valor compatível com o uso das threads lógicas, o que não foi verificado diretamente.
 
-Com 1000 e 2000 corpos, o speedup com T=1 ficou acima de 1 (1,21 e 1,32), o que não era esperado para uma única thread. Atribuímos isso ao aquecimento da JVM e ao ruído dos tamanhos pequenos, já que o Ts é medido antes e inclui o aquecimento. Com 4000 e 8000 corpos, T=1 fica em ~1,0, como esperado.
+Com 1 thread, o speedup ficou entre 0,72 e 0,81, abaixo de 1. A causa não foi identificada: em testes isolados com 4000 corpos, o paralelo com 1 thread ficou igual ao sequencial (razão de 0,92 a 1,12), o que descarta a criação da thread, a barreira e o aquecimento como explicação.
 
-### Responsividade no jogo (bot, salvar_ms = 1500)
+### i3-1215U (Jonathas)
 
-Execuções de 47 s (sequencial) e 37 s (paralelo, 2 threads), descartando os primeiros 10 s (abertura da janela).
-
-| Métrica | Sequencial | Paralelo (T=2) |
-|---|---|---|
-| Maior travada da tela | 1568 ms | 68 ms |
-| Maior atraso do teclado | 1445 ms | 13 ms |
-| FPS mínimo | 7 | 58 |
-| FPS mediano | 34 | 60 |
-
-No sequencial, cada salvamento parou o jogo por ~1,5 s. No paralelo, o log mostra "o jogo CONTINUA rodando" nos mesmos eventos. O FPS do sequencial fica em ~34 porque o `Timer` do Swing no Windows dispara a cada ~30 ms; por isso a comparação vale para travada e atraso do teclado, não para FPS.
-
-## Resultados no computador com Ryzen 5 5600
-
-Máquina: AMD Ryzen 5 5600 (6 núcleos físicos, 12 threads lógicas, 3,5 GHz base), Windows 11 Pro, OpenJDK Temurin 21.0.13.1 (LTS), computador de mesa na tomada com plano de energia "Alto desempenho". `Benchmark` com 30 frames por execução e média de 3 repetições; o benchmark inteiro foi executado 3 vezes seguidas e a tabela mostra a **mediana** das 3 execuções (a variação entre elas chegou a ~11%).
-
-### Speedup (`Benchmark`)
+Intel Core i3-1215U (6 núcleos, 8 processadores lógicos, híbrido), 3,7 GB de RAM, Windows 11 Home, notebook na tomada com o plano do fabricante (SAMSUNG MODE).
 
 | Corpos | Ts (ms) | Sp (T=1) | Sp (T=2) | Sp (T=4) | Sp (T=8) |
 |---|---|---|---|---|---|
-| 1000 | 28,8 | 1,09 | 1,77 | 2,96 | 2,92 |
-| 2000 | 116,0 | 0,93 | 1,64 | 3,01 | 3,60 |
-| 4000 | 869,9 | 1,19 | 2,00 | 3,37 | **4,08** |
-| 8000 | 2628,2 | 0,82 | 1,90 | 3,19 | 3,18 |
+| 1000 | 57,7 | 0,94 | 1,29 | 1,91 | 2,07 |
+| 2000 | 208,1 | 0,88 | 1,99 | 2,46 | 2,44 |
+| 4000 | 1118,9 | 1,14 | 2,09 | 2,28 | **2,83** |
+| 8000 | 4384,4 | 0,51 | 0,72 | 0,71 | 0,83 |
 
 | Corpos | E (T=1) | E (T=2) | E (T=4) | E (T=8) |
 |---|---|---|---|---|
-| 1000 | 1,09 | 0,89 | 0,74 | 0,37 |
-| 2000 | 0,93 | 0,82 | 0,75 | 0,45 |
-| 4000 | 1,19 | 1,00 | 0,84 | 0,51 |
-| 8000 | 0,82 | 0,95 | 0,80 | 0,40 |
+| 1000 | 0,94 | 0,65 | 0,48 | 0,26 |
+| 2000 | 0,88 | 0,99 | 0,62 | 0,30 |
+| 4000 | 1,14 | 1,04 | 0,57 | 0,35 |
+| 8000 | 0,51 | 0,36 | 0,18 | 0,10 |
 
-O melhor speedup foi 4,08 (4000 corpos, 8 threads). O ganho cresce de 2 para 4 e para 8 threads em todos os tamanhos, exceto em 8000 corpos, onde 4 e 8 threads empatam em ~3,19; a eficiência cai conforme as threads aumentam. O ponto de T=1 não é confiável: deu 1,19 com 4000 corpos e 0,82 com 8000, quando o esperado era ~1,0 (a mesma conta em uma thread variou ~20% entre tamanhos). Por isso a análise se baseia em T=2, 4 e 8.
+O melhor speedup foi 2,83 (4000 corpos, 8 threads). Com 8000 corpos, todas as configurações paralelas ficaram abaixo do sequencial (speedup entre 0,51 e 0,83; com 8 threads, 5291,0 ms contra 4384,4 ms do sequencial). Até a versão paralela com 1 thread foi quase duas vezes mais lenta (8540,5 ms), de modo que a sincronização entre threads não explica sozinha o resultado. A causa não foi identificada.
 
-**Cautela com o ponto de 4000 corpos.** O Ts de 4000 corpos (869,9 ms) ficou cerca de 7,5 vezes acima do de 2000 corpos (116 ms), quando o esperado pelo custo quadrático seria cerca de 4 vezes, e o valor se repetiu nas 3 execuções (869,9, 869,7 e 874,2 ms). A versão paralela com 1 thread (~733 ms) também foi mais rápida que a sequencial, que faz o mesmo trabalho. Por isso o speedup de 4,08 provavelmente está inflado: em relação ao tempo com 1 thread, o ganho com 8 threads seria de cerca de 3,4. Não identificamos a causa (uma hipótese, não verificada, é o comportamento do JIT da JVM nessa faixa de tamanho). Os valores de 8000 corpos (~3,2) são mais estáveis e devem ser lidos junto com o de 4000. Não foram medidos 6 e 12 threads (6 é o número de núcleos físicos desta máquina), então não é possível dizer se o limite de ~4× vem do hardware ou do código.
+A variação relativa entre as 5 repetições do tempo sequencial foi de 0,19 a 0,46 (saída do `Benchmark` em `benchmark_saida.txt`), então as diferenças pequenas entre configurações não devem ser interpretadas.
 
-### Responsividade no jogo (bot, salvar_ms = 1500)
+### Responsividade no jogo (Ryzen 5 5600; bot, salvar_ms = 1500)
 
-Execuções de ~115 s (sequencial) e do trecho de t = 51 s a 105 s (paralelo, 2 threads).
+Execução de cerca de 115 s da versão sequencial e trecho de 54 s da paralela (2 threads), descartando os primeiros 10 s (abertura da janela).
 
 | Métrica | Sequencial | Paralelo (T=2) |
 |---|---|---|
@@ -175,14 +169,14 @@ Execuções de ~115 s (sequencial) e do trecho de t = 51 s a 105 s (paralelo, 2 
 | FPS mínimo | 1 (envio do placar final) | 61 |
 | FPS mediano | ~40 | 62 |
 
-No sequencial, cada salvamento parou o jogo por ~1,5 s e cada envio de placar por ~1,0 s; o log mostra "o jogo PARA e espera". No paralelo, o log mostra "o jogo CONTINUA rodando" nos mesmos eventos. Como nas outras máquinas, o FPS menor do sequencial (~40) se deve ao `Timer` do Swing no Windows, então a comparação vale para travada e atraso do teclado.
+No sequencial, cada salvamento parou o jogo por ~1,5 s e cada envio de placar por ~1,0 s; o log mostra "o jogo PARA e espera". No paralelo, o log mostra "o jogo CONTINUA rodando" nos mesmos eventos. O FPS menor do sequencial é atribuído ao `Timer` do Swing no Windows, então a comparação vale para travada e atraso do teclado, não para FPS.
 
 ## Limitações
 
-- O jogo tem poucos asteroides (cerca de 10 a 100), então a divisão do trabalho entre workers **não acelera o jogo**: com poucos corpos a sincronização por barreira custa mais do que o ganho (por isso `Lógica ms/frame` é maior no paralelo). O ganho de desempenho foi medido no `Benchmark`, com corpos sintéticos.
+- O jogo tem poucos asteroides (de 8 a, no máximo, 44), então a divisão do trabalho entre workers **não acelera o jogo**: com poucos corpos a sincronização por barreira custa mais do que o ganho (por isso `Lógica ms/frame` é maior no paralelo). O ganho de desempenho foi medido no `Benchmark`, com corpos sintéticos.
 - O `Benchmark` mede apenas mover e interagir os corpos, sem desenho nem os demais serviços do jogo; o ganho de responsividade do jogo completo é mostrado pelas métricas de travada e atraso do teclado.
 - O salvamento e o envio de placar são simulados com `sleep` (permitido pelo enunciado); não gravam arquivo nem usam rede.
-- As medições foram feitas em dois computadores (um notebook com i3-1215U e um desktop com Ryzen 5 5600); os números não são comparáveis entre máquinas e têm ruído, em especial o ponto de T=1 e o de 4000 corpos no Ryzen (ver análises acima). No Ryzen não foram medidos 6 e 12 threads, e com 8000 corpos o ganho deixa de crescer nas máquinas testadas (causa não confirmada).
+- As medições foram feitas em dois computadores; os números não são comparáveis entre máquinas e têm ruído, em especial o ponto de T=1 no Ryzen e o de 8000 corpos no i3-1215U (causas não identificadas). A responsividade foi medida só no Ryzen.
 
 ## Fontes e uso de IA
 

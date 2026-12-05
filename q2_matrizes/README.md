@@ -31,7 +31,7 @@ Depois, junte os CSVs em `../resultados/q2/` e rode, dentro de `resultados/anali
 |---|---|---|
 | `resultados_beatriz.csv` | Apple M3 | 8 |
 | `resultados_leticia.csv` | AMD Ryzen 5 5600 (Windows 11) | 12 |
-| `resultados_codespace_2vcpu.csv` | GitHub Codespaces, AMD EPYC 9V74 (máquina virtual) | 2 |
+| `resultados_codespace_2vcpu.csv` | GitHub Codespaces, AMD EPYC 7763 (máquina virtual; o processador do Codespace muda entre sessões) | 2 |
 
 Os resultados da VM têm mais ruído que os das máquinas físicas, porque o hardware é compartilhado.
 
@@ -43,5 +43,5 @@ Os resultados da VM têm mais ruído que os das máquinas físicas, porque o har
 ## Observações sobre Java
 - **Aquecimento (JIT):** cada execução do programa repete a multiplicação *sem medir* por pelo menos 1 s antes de medir, para que o compilador JIT da JVM já tenha otimizado o código. Depois mede até 30 repetições (para após 5 se o tempo acumulado passar de 10 s, em matrizes grandes).
 - **Memória:** N=2000 usa ~100 MB. Se aparecer `OutOfMemoryError`, rode com `java -Xmx2g -cp bin ...` ou reduza `TAMANHOS` no script.
-- **Speedup:** Sp = Ts / Tp (Ts = melhor sequencial para o mesmo N; a coluna `Sp_mesmo_algoritmo` usa a mesma ordem de laços).
+- **Speedup:** Sp = Ts / Tp, com tempos **médios** (Ts = melhor sequencial para o mesmo N; a coluna `Sp_mesmo_algoritmo` usa a mesma ordem de laços).
 - O checksum impresso deve ser idêntico em todas as versões (validação do resultado).

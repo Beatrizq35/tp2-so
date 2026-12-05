@@ -54,7 +54,7 @@ Juntar os CSVs e gerar tabelas e gráficos (dentro de `resultados/analise/q1/`):
     cd resultados/analise/q1
     python3 ../../../q1_produto_escalar/analyze.py ../../q1/resultados_*.csv
 
-Copie para `relatorio/figuras/` os PNGs que forem usar no texto.
+Copie para `relatorio/prism-uploads/` os PNGs que forem usar no texto.
 
 ## Detalhes da implementação
 - Vetores: valores inteiros pequenos em `double`, inicialização determinística. Produtos e somas são inteiros exatos, então o checksum é igual em todas as versões, independentemente da ordem das somas.
@@ -63,7 +63,7 @@ Copie para `relatorio/figuras/` os PNGs que forem usar no texto.
 - Se aparecer `OutOfMemoryError` com N = 10.000.000, rode com `java -Xmx1g ...`.
 
 ## Métrica
-Speedup Sp = Ts / Tp, onde Ts = tempo sequencial médio (mesmo N) e Tp = tempo paralelo médio com p threads.
+Speedup Sp = Ts / Tp, onde Ts = tempo sequencial (mesmo N) e Tp = tempo paralelo com p threads. A **referência** é o tempo **mínimo** das repetições (menos sensível a interrupções do sistema); o speedup pela média é calculado como comparação.
 Eficiência Ef = Sp / p.
 
 ## Observações para o relatório
